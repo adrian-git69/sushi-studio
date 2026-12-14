@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Sushi Studio">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="claude:search" content="Sushi Studio ist ein Browser-Spiel, in dem man Sushi realitätsnah selbst zubereitet: Reis kochen, Nori zuschneiden, Maki, Futomaki, Temaki, Uramaki, Special Rolls, frittierte und geflämmte Rollen, Nigiri und Gunkan. Der Spielmodus „Der Weg zum Itamae“ führt in 36 Leveln vom Lehrling zum Meister, mit Gästebestellungen, Wünschen, Reistopf, Trinkgeld und Wissen über Sushi. Dazu ein Tutorial, freies Spiel und 74 Rezepte, auf Deutsch und Englisch.">
+<meta name="claude:search" content="Sushi Studio ist ein Browser-Spiel auf Deutsch und Englisch, in dem man Sushi Schritt für Schritt selbst zubereitet: Reis kochen, Rollen (Maki, Futomaki, Temaki, Inside-Out, Special, frittiert), Nigiri und Gunkan. Mit Tutorial, freiem Spiel, 74 Rezepten, dem Spielmodus „Der Weg zum Itamae“ mit 35 Leveln, einem Yen-Laden für Teller, Tische, Matten und Bretter, einem Sammelbuch und Erfolgen.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -110,6 +110,16 @@ footer{padding:0 8px max(8px,env(safe-area-inset-bottom))}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.acts .bt{min-width:130px}
 .types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}.types button{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:6px 6px 10px}.types img{width:100%;aspect-ratio:8/5;object-fit:cover;border-radius:10px;display:block;margin-bottom:6px}.types b{display:block;font-size:16px;padding:0 4px}.types span{display:block;color:var(--mut);font-size:12px;padding:0 4px;line-height:1.3}
 .lang{display:flex;gap:4px;background:var(--chip);border-radius:99px;padding:3px;width:max-content;margin:0 0 12px auto}.lang button{border:0;background:none;border-radius:99px;padding:6px 14px;font-weight:700;font-size:13px;min-height:34px}.lang button.on{background:var(--ink);color:var(--bg)}
+.m2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.m2 button{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 6px;text-align:center}.m2 b{display:block;font-size:14px}.m2 span{color:var(--mut);font-size:12px}
+.sv{display:block;margin:12px auto 0;border:0;background:none;color:var(--mut);text-decoration:underline;font-size:13px}
+.tabs{display:flex;gap:4px;background:var(--chip);border-radius:99px;padding:3px;margin:10px 0}.tabs button{flex:1;border:0;background:none;border-radius:99px;padding:7px 4px;font-weight:700}.tabs button.on{background:var(--card);box-shadow:0 1px 3px #0002}
+.shopg{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:8px}.shopg button{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:6px;text-align:left}.shopg button.on{border-color:var(--red);box-shadow:inset 0 0 0 2px var(--red)}.shopg img{width:100%;border-radius:8px;display:block;aspect-ratio:4/3;object-fit:cover}.shopg b{display:block;font-size:13px;margin-top:4px;line-height:1.15}.shopg small{color:var(--mut);font-size:12px}.shopg button:disabled{opacity:.45}
+.shopg.bk{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.shopg .ph{aspect-ratio:4/3;border-radius:8px;background:var(--chip);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:var(--mut)}.shopg button.lock b{color:var(--mut)}
+.bimg{width:100%;border-radius:14px;margin:4px 0 10px;display:block}
+.gain{color:#2f7a3a!important;font-weight:700}
+.wallet{font-weight:700;color:var(--ink)!important}
+.achl{display:grid;gap:6px;margin-top:10px}.ach{display:grid;grid-template-columns:52px 1fr auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--bg)}.ach i{font-style:normal;font-weight:800;text-align:center;color:var(--mut);font-size:13px}.ach.ok i{color:#2f7a3a;font-size:22px}.ach b{display:block;font-size:14px}.ach small{color:var(--mut)}.ach span{font-weight:700;font-size:13px;color:var(--mut)}.ach.ok{border-color:#2f7a3a66}
+.ch.ori{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:800;background:var(--chip)}.ch.ori.T{background:#e8d9c0}.ch.ori.M{background:#d6e4f0}.ch.ori.F{background:#f3d3cf}
 .x{float:right;border:0;background:var(--chip);border-radius:99px;width:36px;height:36px;font-weight:800}
 </style>
 <div id="modal"><div class="sh" id="sheet"></div></div>
@@ -136,9 +146,9 @@ const sd=()=>(rnd()*1e6)|0;
 /* ================= Sprache ================= */
 let LANG='de';try{LANG=localStorage.getItem('sushiLang')||'de'}catch(e){}
 const EN={
-'Der Weg zum Itamae':'The Way of the Itamae','Spielmodus: vom Lehrling zum Meister – 36 Level in 7 Kapiteln.':'Game mode: from apprentice to master – 36 levels in 7 chapters.',
+'Der Weg zum Itamae':'The Way of the Itamae','Spielmodus: vom Lehrling zum Meister – 35 Level in 7 Kapiteln.':'Game mode: from apprentice to master – 35 levels in 7 chapters.',
 'Rang:':'Rank:','Trinkgeld:':'Tips:','Teller-Designs':'Plate designs','Lern-Level':'Lesson','Service':'Service','Prüfung':'Exam','Los geht’s':'Let’s go','Reistopf':'Rice pot','Qualität':'Quality','Neuen Topf kochen':'Cook a new pot','Level abbrechen':'Quit level','Zurück zum Tresen':'Back to the counter','kein Trinkgeld (Zeit abgelaufen)':'no tip (time ran out)','Gästewunsch':'Guest wish','Bestanden!':'Passed!','Wusstest du?':'Did you know?','Nächstes Level':'Next level','Levelkarte':'Level map','Der Reis geht aus – koche einen neuen Topf.':'You are running out of rice – cook a new pot.','Neuer Reistopf: 900 g':'New rice pot: 900 g',
-'Gewählt':'Selected','Wählen':'Select','– verdient mit schnellem Service.':'– earned with fast service.','Schieferplatte':'Slate board','Weißer Teller':'White plate','Holzbrett':'Wooden board','Lackteller':'Lacquer tray','Bambusblatt':'Bamboo leaf','ohne Wasabi':'no wasabi','Sesam-Allergie':'Sesame allergy','vegetarisch':'vegetarian','Sushi-Reis':'Sushi rice','Rot und Weiß':'Red and White','Vier Fische':'Four Fish','Punkte':'points',
+'Gewählt':'Selected','Wählen':'Select','– verdient mit schnellem Service.':'– earned with fast service.','Schieferplatte':'Slate board','Steingut':'Stoneware','Goldrand':'Gold rim','Sushi-Boot':'Sushi boat','Weißer Teller':'White plate','Holzbrett':'Wooden board','Lackteller':'Lacquer tray','Bambusblatt':'Bamboo leaf','ohne Wasabi':'no wasabi','Sesam-Allergie':'Sesame allergy','vegetarisch':'vegetarian','Sushi-Reis':'Sushi rice','Rot und Weiß':'Red and White','Vier Fische':'Four Fish','Punkte':'points',
 'Für diese Rolle brauchst du ein Dreiviertel-Blatt. Wische waagerecht entlang der gestrichelten Linie.':'This roll needs a three-quarter sheet. Swipe horizontally along the dashed line.',
 'Dieser Belag braucht ein Nori-Band – tippe auf „Nori-Band“.':'This topping needs a nori band – tap “Nori band”.','Wähle die Papierfarbe aus dem Rezept.':'Pick the paper colour from the recipe.',
 'Die Folie liegt auf der Rolle. Tippe mehrmals darauf, damit die Toppings fest anliegen.':'The wrap is on the roll. Tap it several times so the toppings stick.',
@@ -162,7 +172,7 @@ const EN={
 'Verteile den Reis bis an alle Ränder – mit dem Finger oder mit „Gleichmäßig“.':'Spread the rice to every edge – with your finger or with “Even out”.','Jetzt der Mantel: Wähle den „Sesam-Mantel“.':'Now the coat: pick the “Sesame coat”.',
 'Verteile den Reis mit dem Finger. Oben bleibt ein schmaler Rand frei, damit die Rolle schließt. „Gleichmäßig“ hilft dir dabei.':'Spread the rice with your finger. Leave a thin border at the top so the roll seals. “Even out” helps.',
 'Jetzt das Blatt wenden: Tippe darauf, dann liegt der Reis unten und das Nori oben.':'Now flip the sheet: tap it, so the rice is underneath and the nori on top.',
-'Eine Portion reicht nur über ein Drittel. Wähle die Zutat aus und tippe auf „3er-Reihe“ – dann reicht sie über die ganze Breite.':'One portion only covers a third. Select the ingredient and tap “Row of 3” – then it spans the full width.',
+
 'Rollen: Wische von unten nach oben über die Matte. Die Bambusmatte wickelt das Nori um die Füllung.':'Roll it: swipe up across the mat. The bamboo mat wraps the nori around the filling.',
 'Hosomaki werden klassisch eckig gedrückt – tippe auf „Eckig drücken“.':'Hosomaki are classically pressed square – tap “Press square”.','Dieses Rezept kommt ohne Topping aus – tippe einfach auf „Weiter“.':'This recipe needs no topping – just tap “Next”.',
 'Perfekt geschnitten! Tippe auf „Weiter“ zum Anrichten.':'Perfectly cut! Tap “Next” to plate it.','Anrichten: Leg Wasabi und Ingwer auf den Teller. Du kannst alles verschieben.':'Plating: put wasabi and ginger on the plate. You can move everything.',
@@ -185,7 +195,7 @@ const EN={
 'Reis bis an alle Ränder verteilen · optional Mantel wählen':'Spread rice to every edge · optionally pick a coat',
 'Reis nur auf das linke Drittel verteilen':'Spread rice on the left third only',
 'Antippen, um das Blatt zu wenden – Reis nach unten, Nori nach oben':'Tap to flip the sheet – rice down, nori up',
-'Zutat antippen (3 nebeneinander = ganze Breite) · ziehen · ⟳ drehen':'Tap an ingredient (3 side by side = full width) · drag · ⟳ rotate',
+'Zutat dreimal antippen = ganze Breite · ziehen · ⟳ drehen':'Tap an ingredient three times = full width · drag · ⟳ rotate','Zutat antippen – sie liegt schräg auf dem Reis · ziehen · ⟳ drehen':'Tap an ingredient – it lies diagonally on the rice · drag · ⟳ rotate','Verteile den Reis nur auf das linke Drittel, links der gestrichelten Linie. Rechts bleibt das Nori frei, damit sich die Tüte schließen lässt.':'Spread the rice on the left third only, left of the dashed line. The right side stays bare so the cone can close.','Reis bis an alle Ränder verteilen · optional Mantel wählen':'Spread rice to every edge · optionally pick a coating','Reis nur auf das linke Drittel verteilen':'Spread rice on the left third only',
 'Von unten nach oben über die Matte wischen, um zu rollen':'Swipe up across the mat to roll',
 'Topping wählen, dann auf die Rolle tippen':'Pick a topping, then tap the roll',
 'Quer über die Rolle wischen, um sie zu schneiden':'Swipe across the roll to cut it',
@@ -262,7 +272,7 @@ const EN={
 'Thunfisch-Tatar mit Lauch.':'Tuna tartare with scallion.','Thunfisch mit Sriracha-Mayo.':'Tuna with sriracha mayo.','Lachs mit Sriracha-Mayo.':'Salmon with sriracha mayo.','Surimi mit Mayo.':'Surimi with mayo.','Mais mit Mayo.':'Corn with mayo.','Thunfisch aus der Dose mit Mayo.':'Canned tuna with mayo.','Seetangsalat mit Sesam.':'Seaweed salad with sesame.','Garnele mit Mayo.':'Shrimp with mayo.',
 'Lachs-Trio':'Salmon Trio','Thunfisch-Duo':'Tuna Duo','Meeresfrüchte':'Seafood','Weißfisch':'White fish','Tamago-Duo':'Tamago Duo','Aal-Set':'Eel Set','Spargel-Nigiri':'Asparagus Nigiri','Aburi-Trio':'Aburi Trio','Engawa-Set':'Engawa Set','Zuke & Kobujime':'Zuke & Kobujime','Veggie-Nigiri':'Veggie Nigiri','Garten':'Garden','Ikura-Duo':'Ikura Duo','Tobiko-Trio':'Tobiko Trio','Uni & Ikura':'Uni & Ikura','Klassisches Futomaki':'Classic Futomaki','Teriyaki Chicken Maki':'Teriyaki Chicken Maki',
 };
-const RXS=[[/Wähle zuerst: „(.+)“\./g,'Pick first: “$1”.'],[/Wähle „(.+)“ und tippe mehrmals auf die Rolle, damit es über die ganze Länge reicht\./g,'Pick “$1” and tap the roll several times so it covers the whole length.'],[/Wähle „(.+)“ und tippe drei- bis sechsmal ins Schiffchen\./g,'Pick “$1” and tap into the boat three to six times.'],[/^ohne (.+)$/g,'no $1'],[/^nur (\d+) Stück$/g,'only $1 pieces'],[/Nicht bestanden – du brauchst (\d) Sterne\./g,'Not passed – you need $1 stars.'],[/(\d+)\/(\d+) serviert/g,'$1/$2 served'],[/mindestens (\d) Sterne/g,'at least $1 stars'],[/(\d+) g Reis/g,'$1 g rice'],[/Kapitel (\d+)/g,'Chapter $1'],[/Neuer Rang: (.+)/g,'New rank: $1'],[/Gästewunsch nicht beachtet: (.+)/g,'Guest wish ignored: $1'],[/Trinkgeld \+(\d+) ¥/g,'Tip +$1 ¥'],[/(\d+) ¥ · Kaufen/g,'$1 ¥ · Buy'],[/Tippe auf „(.+)“, um die Zutat aufs Nori zu legen\./g,'Tap “$1” to put it on the nori.'],[/Feuchte erst das Messer an, sonst klebt der Reis\. Für (\d+) Stücke brauchst du (\d+) Schnitte\./g,'Wet the knife first, or the rice sticks. For $1 pieces you need $2 cuts.'],[/Wische von oben nach unten quer über die Rolle\. Für (\d+) Stücke brauchst du (\d+) Schnitte\./g,'Swipe from top to bottom across the roll. For $1 pieces you need $2 cuts.'],[/(Lektion \d: [^·]+) · (\d+)\/(\d+)/g,'$1 · $2/$3'],[/(\d+) statt (\d+) Stücke\./g,'$1 instead of $2 pieces.'],[/Stück (\d+) fertig!/g,'Piece $1 done!'],[/(\d+) Stücke/g,'$1 pieces'],[/(\d+) Stück(?![\p{L}])/gu,'$1 pcs'],[/(\d+) Rezepte – mit Bewertung\./g,'$1 recipes – with scoring.'],[/(\d+) Rezepte/g,'$1 recipes'],[/^(.+)-Rezepte$/g,'$1 recipes'],[/Das ist eine (.+)!/g,'That is a $1!'],[/Spülgang (\d)\/3/g,'Rinse $1/3']];
+const RXS=[[/Eine Portion reicht nur über ein Drittel\. Tippe noch einmal auf „(.+)“ – drei Portionen nebeneinander reichen über die ganze Breite\./g,'One portion only covers a third. Tap “$1” again – three portions side by side span the full width.'],[/Wähle zuerst: „(.+)“\./g,'Pick first: “$1”.'],[/Wähle „(.+)“ und tippe mehrmals auf die Rolle, damit es über die ganze Länge reicht\./g,'Pick “$1” and tap the roll several times so it covers the whole length.'],[/Wähle „(.+)“ und tippe drei- bis sechsmal ins Schiffchen\./g,'Pick “$1” and tap into the boat three to six times.'],[/^ohne (.+)$/g,'no $1'],[/^nur (\d+) Stück$/g,'only $1 pieces'],[/Nicht bestanden – du brauchst (\d) Sterne\./g,'Not passed – you need $1 stars.'],[/(\d+)\/(\d+) serviert/g,'$1/$2 served'],[/mindestens (\d) Sterne/g,'at least $1 stars'],[/(\d+) g Reis/g,'$1 g rice'],[/Kapitel (\d+)/g,'Chapter $1'],[/Neuer Rang: (.+)/g,'New rank: $1'],[/Gästewunsch nicht beachtet: (.+)/g,'Guest wish ignored: $1'],[/Trinkgeld \+(\d+) ¥/g,'Tip +$1 ¥'],[/(\d+) ¥ · Kaufen/g,'$1 ¥ · Buy'],[/Tippe auf „(.+)“, um die Zutat aufs Nori zu legen\./g,'Tap “$1” to put it on the nori.'],[/Feuchte erst das Messer an, sonst klebt der Reis\. Für (\d+) Stücke brauchst du (\d+) Schnitte\./g,'Wet the knife first, or the rice sticks. For $1 pieces you need $2 cuts.'],[/Wische von oben nach unten quer über die Rolle\. Für (\d+) Stücke brauchst du (\d+) Schnitte\./g,'Swipe from top to bottom across the roll. For $1 pieces you need $2 cuts.'],[/(Lektion \d: [^·]+) · (\d+)\/(\d+)/g,'$1 · $2/$3'],[/(\d+) statt (\d+) Stücke\./g,'$1 instead of $2 pieces.'],[/Stück (\d+) fertig!/g,'Piece $1 done!'],[/(\d+) Stücke/g,'$1 pieces'],[/(\d+) Stück(?![\p{L}])/gu,'$1 pcs'],[/(\d+) Rezepte – mit Bewertung\./g,'$1 recipes – with scoring.'],[/(\d+) Rezepte/g,'$1 recipes'],[/^(.+)-Rezepte$/g,'$1 recipes'],[/Das ist eine (.+)!/g,'That is a $1!'],[/Spülgang (\d)\/3/g,'Rinse $1/3']];
 const BIG=new RegExp('(?<![\\p{L}])('+Object.keys(EN).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\p{L}])','gu');
 function tr(s){if(LANG!=='en'||!s||!/[A-Za-zÄÖÜäöüß]/.test(s))return s;const t=s.trim();if(EN[t]!=null)return s.replace(t,EN[t]);let o=s;for(const[r,v]of RXS)o=o.replace(r,v);return o.replace(BIG,m=>EN[m])}
 function trNode(n){if(n.nodeType===3){const v=tr(n.data);if(v!==n.data)n.data=v}else if(n.nodeType===1&&n.tagName!=='SCRIPT'&&n.tagName!=='STYLE'){const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let t;while(t=w.nextNode()){const v=tr(t.data);if(v!==t.data)t.data=v}}}
@@ -499,17 +509,34 @@ function fillX(c,type,x,y,s,a,R){
 /* ================= Hintergründe & Texturen ================= */
 function wood(c,w,h,base,R,lite){c.fillStyle=base;c.fillRect(0,0,w,h);for(let i=0;i<180;i++){const y=R()*h;c.strokeStyle=`rgba(${R()<.5?'40,22,10':'255,220,170'},${(lite?.03:.05)+R()*(lite?.05:.08)})`;c.lineWidth=1+R()*3;c.beginPath();c.moveTo(0,y);c.bezierCurveTo(w*.3,y+(R()-.5)*30,w*.7,y+(R()-.5)*30,w,y+(R()-.5)*20);c.stroke()}}
 const BG=mk(W*2,H*2),BG2=mk(W*2,H*2),BG3=mk(W*2,H*2),NC=mk(1200,960),PC=mk(1200,960);
-(function(){
- let c=BG2.getContext('2d');c.scale(2,2);wood(c,W,H,'#7a5034',rng(7));
- c=BG3.getContext('2d');c.scale(2,2);wood(c,W,H,'#6e4830',rng(4));
+const TABLES=[['Nussbaum','Walnut',0,'#6e4830'],['Eiche hell','Light oak',120,'#9a6e44'],['Ebenholz','Ebony',180,'#2f231c'],['Marmor','Marble',250,null]];
+const MATS=[['Bambus natur','Natural bamboo',0,['#ead09a','#d2b273','#a88850'],'#3b2a1c'],['Geräuchert','Smoked',80,['#c39a62','#97703f','#6b4b26'],'#2a1d12'],['Grüne Matte','Green mat',100,['#b0d19f','#7ea86a','#557f46'],'#2c4a24'],['Schwarze Matte','Black mat',150,['#5d5d5d','#3a3a3a','#222'],'#a08a66']];
+const BOARDS=[['Hinoki','Hinoki',0,'#e6cb98'],['Kunststoff weiß','White plastic',60,'#ecebe6'],['Kirsche','Cherry',90,'#bb7a50'],['Walnuss','Walnut',130,'#7d583b']];
+const COS={table:0,mat:0,board:0};
+function shade(h,a){const n=parseInt(h.slice(1),16),f=v=>clamp(Math.round(v+(a>0?(255-v)*a:v*a)),0,255);return'#'+[n>>16,(n>>8)&255,n&255].map(v=>f(v).toString(16).padStart(2,'0')).join('')}
+function tableFill(c,w,h,seed,lift){const T=TABLES[COS.table];
+ if(T[3])return wood(c,w,h,lift?shade(T[3],lift):T[3],rng(seed));
+ const R=rng(seed);c.fillStyle=lift?'#eeece7':'#e6e3dd';c.fillRect(0,0,w,h);
+ for(let i=0;i<40;i++){c.fillStyle=`rgba(${R()<.5?'255,255,255':'170,165,160'},${.08+R()*.1})`;c.beginPath();c.ellipse(R()*w,R()*h,30+R()*120,10+R()*40,R()*3,0,TAU);c.fill()}
+ for(let i=0;i<14;i++){let x=R()*w,y=R()*h;c.strokeStyle=`rgba(110,105,100,${.12+R()*.25})`;c.lineWidth=.6+R()*1.6;c.beginPath();c.moveTo(x,y);for(let k=0;k<6;k++){x+=(R()-.3)*90;y+=(R()-.5)*60;c.lineTo(x,y)}c.stroke()}}
+const tableCol=lift=>{const T=TABLES[COS.table];return T[3]?(lift?shade(T[3],lift):T[3]):'#e3e0da'};
+function boardFill(c,w,h){const B=BOARDS[COS.board];if(COS.board===1){c.fillStyle=B[3];c.fillRect(0,0,w,h);const R=rng(21);for(let i=0;i<120;i++){c.strokeStyle=`rgba(120,120,110,${R()*.12})`;c.lineWidth=.7;const x=R()*w,y=R()*h;c.beginPath();c.moveTo(x,y);c.lineTo(x+(R()-.5)*60,y+(R()-.5)*20);c.stroke()}}else wood(c,w,h,B[3],rng(21),1)}
+function buildBG(){
+ [BG,BG2,BG3].forEach(k=>{const c=k.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,k.width,k.height)});
+ let c=BG2.getContext('2d');c.scale(2,2);tableFill(c,W,H,7,.08);
+ c=BG3.getContext('2d');c.scale(2,2);tableFill(c,W,H,4);
  c.fillStyle='rgba(0,0,0,.35)';rr(c,40,66,W-74,H-110,16);c.fill();
- const k=mk(W-80,H-116),kc=k.getContext('2d');wood(kc,k.width,k.height,'#e6cb98',rng(21),1);c.save();rr(c,34,58,W-74,H-112,16);c.clip();c.drawImage(k,34,58);c.restore();
- c.strokeStyle='rgba(120,85,40,.35)';c.lineWidth=2;rr(c,35,59,W-76,H-114,15);c.stroke();
- c=BG.getContext('2d');c.scale(2,2);wood(c,W,H,'#6e4830',rng(3));
- c.fillStyle='rgba(0,0,0,.35)';rr(c,30,58,W-60+6,H-104+8,10);c.fill();
- for(let y=56;y<H-52;y+=13){const g=c.createLinearGradient(0,y,0,y+12);g.addColorStop(0,'#ead09a');g.addColorStop(.5,'#d2b273');g.addColorStop(1,'#a88850');c.fillStyle=g;rr(c,28,y,W-56,12,5);c.fill();
-  c.strokeStyle='rgba(110,80,40,.25)';c.beginPath();for(let x=60;x<W-40;x+=90+((y*7)%60)){c.moveTo(x,y+2);c.lineTo(x,y+10)}c.stroke()}
- c.strokeStyle='#3b2a1c';c.lineWidth=2;[110,250,470,610].forEach(x=>{c.beginPath();c.moveTo(x,56);c.lineTo(x,H-52);c.stroke()});
+ const k=mk(W-80,H-116);boardFill(k.getContext('2d'),k.width,k.height);c.save();rr(c,34,58,W-74,H-112,16);c.clip();c.drawImage(k,34,58);c.restore();
+ c.strokeStyle=COS.board===1?'rgba(0,0,0,.15)':'rgba(120,85,40,.35)';c.lineWidth=2;rr(c,35,59,W-76,H-114,15);c.stroke();
+ c=BG.getContext('2d');c.scale(2,2);tableFill(c,W,H,3);
+ const M=MATS[COS.mat];c.fillStyle='rgba(0,0,0,.35)';rr(c,30,58,W-60+6,H-104+8,10);c.fill();
+ for(let y=56;y<H-52;y+=13){const g=c.createLinearGradient(0,y,0,y+12);g.addColorStop(0,M[3][0]);g.addColorStop(.5,M[3][1]);g.addColorStop(1,M[3][2]);c.fillStyle=g;rr(c,28,y,W-56,12,5);c.fill();
+  c.strokeStyle='rgba(60,45,25,.22)';c.beginPath();for(let x=60;x<W-40;x+=90+((y*7)%60)){c.moveTo(x,y+2);c.lineTo(x,y+10)}c.stroke()}
+ c.strokeStyle=M[4];c.lineWidth=2;[110,250,470,610].forEach(x=>{c.beginPath();c.moveTo(x,56);c.lineTo(x,H-52);c.stroke()});
+ plateWood=null;dirty=true;
+}
+(function(){
+ let c;
  c=NC.getContext('2d');const R2=rng(11);c.fillStyle='#1f2b1c';c.fillRect(0,0,NC.width,NC.height);
  for(let i=0;i<2600;i++){c.fillStyle=R2()<.5?'rgba(70,95,55,.28)':'rgba(5,10,5,.35)';c.beginPath();c.ellipse(R2()*NC.width,R2()*NC.height,2+R2()*9,1+R2()*2,(R2()-.5)*.5,0,TAU);c.fill()}
  c.strokeStyle='rgba(255,255,255,.04)';c.lineWidth=2;for(let y=0;y<NC.height;y+=36){c.beginPath();c.moveTo(0,y);c.lineTo(NC.width,y);c.stroke()}
@@ -680,7 +707,7 @@ function newPiece(){
 function fresh(sub,recipe){
  const D=SUBS[sub];
  S={sub,kind:D.base,phs:D.ph,recipe,phase:0,items:[],sel:null,brush:30,grid:null,roll:{p:0,done:false,cy:0,anim:null,auto:false},
-  tops:[],topTool:'lachs',cuts:[],plate:[],psel:null,plateStyle:0,trail:[],flash:null,cache:new Map(),endImg:null,hover:null,
+  tops:[],topTool:'lachs',cuts:[],plate:[],psel:null,plateStyle:G.plate,trail:[],flash:null,cache:new Map(),endImg:null,hover:null,
   made:[],cur:null,order:recipe&&recipe.o?recipe.o:null,squishT:-1e9,stool:null,coat:null,flipped:false,flipAnim:null,
   noriCut:D.frac>=1?{target:1,got:1}:null,foil:false,paper:null,square:false,fry:{batter:false,panko:false,on:false,t0:0,d0:0,d:0},burn:new Float32Array(60),bake:false,rpress:0,wet:0,dryCuts:0,cone:0,coneAuto:false,
   rp:{step:0,cloud:1,rinse:0,cook:0,cooking:false,t0:0,peek:0,vin:0,mix:0,temp:1,done:false,skip:false,q:null},chopF:null,chop:0,mixB:null,mixMayo:0,mixLauch:false,stir:0,prep:null,tm:null};
@@ -868,10 +895,20 @@ function drawPlate(c){
  const st=S.plateStyle;c.fillStyle='rgba(0,0,0,.4)';
  if(st===1){c.beginPath();c.ellipse(W/2+6,342,300,236,0,0,TAU);c.fill();const g=c.createRadialGradient(W/2,320,60,W/2,330,300);g.addColorStop(0,'#fbfaf7');g.addColorStop(.8,'#efece6');g.addColorStop(1,'#d9d4ca');c.fillStyle=g;c.beginPath();c.ellipse(W/2,330,300,236,0,0,TAU);c.fill();c.strokeStyle='#2f4d7a';c.lineWidth=3;c.beginPath();c.ellipse(W/2,330,290,226,0,0,TAU);c.stroke();return}
  if(st===4){c.drawImage(BG2,0,0,W,H);c.save();c.translate(W/2,330);c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(8,14,330,200,-.08,0,TAU);c.fill();c.rotate(-.08);const g=c.createLinearGradient(0,-200,0,200);g.addColorStop(0,'#3d7a2a');g.addColorStop(.5,'#5a9a3a');g.addColorStop(1,'#2f6420');c.fillStyle=g;c.beginPath();c.moveTo(-350,0);c.quadraticCurveTo(-40,-260,350,0);c.quadraticCurveTo(-40,260,-350,0);c.fill();c.strokeStyle='rgba(200,240,170,.45)';c.lineWidth=2;c.beginPath();c.moveTo(-340,0);c.lineTo(340,0);for(let x=-280;x<300;x+=40){c.moveTo(x,0);c.lineTo(x+60,-120+Math.abs(x)*.25);c.moveTo(x,0);c.lineTo(x+60,120-Math.abs(x)*.25)}c.stroke();c.restore();return}
+ if(st===7){c.drawImage(BG2,0,0,W,H);const hull=c=>{c.beginPath();c.moveTo(70,112);c.lineTo(600,112);c.bezierCurveTo(655,112,690,250,702,330);c.bezierCurveTo(690,410,655,548,600,548);c.lineTo(70,548);c.bezierCurveTo(30,548,18,470,18,330);c.bezierCurveTo(18,190,30,112,70,112);c.closePath()};
+  c.save();c.translate(10,16);hull(c);c.fillStyle='rgba(0,0,0,.4)';c.fill();c.restore();
+  if(!plateWood||plateWood.width!==W){plateWood=mk(W,H);wood(plateWood.getContext('2d'),W,H,'#b98a55',rng(9))}
+  c.save();hull(c);c.clip();c.drawImage(plateWood,0,0);c.fillStyle='rgba(60,30,10,.25)';c.fillRect(0,0,W,H);
+  c.save();c.translate(360,330);c.scale(.9,.86);c.translate(-360,-330);hull(c);c.restore();c.fillStyle='rgba(255,230,190,.18)';c.fill();
+  c.strokeStyle='rgba(60,32,12,.35)';c.lineWidth=2;for(let y=150;y<520;y+=46){c.beginPath();c.moveTo(40,y);c.lineTo(690,y);c.stroke()}c.restore();
+  hull(c);c.strokeStyle='#4a2c14';c.lineWidth=12;c.stroke();c.strokeStyle='#c99a5e';c.lineWidth=3;c.stroke();
+  c.fillStyle='#a8261c';c.beginPath();c.moveTo(692,320);c.lineTo(716,306);c.lineTo(716,354);c.lineTo(692,340);c.fill();return}
  rr(c,PL.x+6,PL.y+12,PL.w,PL.h,18);c.fill();
+ if(st===5){const g=c.createRadialGradient(W/2,300,40,W/2,330,380);g.addColorStop(0,'#d8d0c2');g.addColorStop(1,'#a99d88');c.fillStyle=g;rr(c,PL.x,PL.y,PL.w,PL.h,46);c.fill();const R=rng(15);c.save();c.clip();for(let i=0;i<700;i++){c.fillStyle=`rgba(${R()<.6?'70,55,40':'255,250,240'},${.1+R()*.25})`;c.beginPath();c.arc(PL.x+R()*PL.w,PL.y+R()*PL.h,.6+R()*1.6,0,TAU);c.fill()}c.restore();c.strokeStyle='#7a6a55';c.lineWidth=6;rr(c,PL.x+3,PL.y+3,PL.w-6,PL.h-6,44);c.stroke();c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=2;rr(c,PL.x+12,PL.y+12,PL.w-24,PL.h-24,38);c.stroke();return}
+ if(st===6){const g=c.createLinearGradient(0,PL.y,0,PL.y+PL.h);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#ecebe7');c.fillStyle=g;rr(c,PL.x,PL.y,PL.w,PL.h,26);c.fill();const gg=c.createLinearGradient(PL.x,0,PL.x+PL.w,0);gg.addColorStop(0,'#b8902c');gg.addColorStop(.5,'#f2d675');gg.addColorStop(1,'#a87f22');c.strokeStyle=gg;c.lineWidth=7;rr(c,PL.x+4,PL.y+4,PL.w-8,PL.h-8,24);c.stroke();c.lineWidth=2;rr(c,PL.x+18,PL.y+18,PL.w-36,PL.h-36,16);c.stroke();return}
  if(st===3){const g=c.createLinearGradient(0,PL.y,0,PL.y+PL.h);g.addColorStop(0,'#2a1414');g.addColorStop(1,'#120808');c.fillStyle=g;rr(c,PL.x,PL.y,PL.w,PL.h,22);c.fill();c.strokeStyle='#a8261c';c.lineWidth=10;rr(c,PL.x+12,PL.y+12,PL.w-24,PL.h-24,16);c.stroke();c.fillStyle='rgba(255,255,255,.08)';rr(c,PL.x+20,PL.y+20,PL.w-40,40,14);c.fill();return}
  if(st===0){c.fillStyle='#2b2d31';rr(c,PL.x,PL.y,PL.w,PL.h,18);c.fill();const R=rng(5);c.save();c.clip();for(let i=0;i<500;i++){c.fillStyle=`rgba(255,255,255,${R()*.05})`;c.fillRect(PL.x+R()*PL.w,PL.y+R()*PL.h,2+R()*30,1+R()*2)}c.restore()}
- else{if(!plateWood){plateWood=mk(PL.w,PL.h);wood(plateWood.getContext('2d'),PL.w,PL.h,'#d9b47c',rng(9))}c.save();rr(c,PL.x,PL.y,PL.w,PL.h,10);c.clip();c.drawImage(plateWood,PL.x,PL.y);c.restore();c.strokeStyle='#a9804b';c.lineWidth=3;rr(c,PL.x,PL.y,PL.w,PL.h,10);c.stroke()}
+ else{if(!plateWood||plateWood.width!==PL.w){plateWood=mk(PL.w,PL.h);wood(plateWood.getContext('2d'),PL.w,PL.h,'#d9b47c',rng(9))}c.save();rr(c,PL.x,PL.y,PL.w,PL.h,10);c.clip();c.drawImage(plateWood,PL.x,PL.y);c.restore();c.strokeStyle='#a9804b';c.lineWidth=3;rr(c,PL.x,PL.y,PL.w,PL.h,10);c.stroke()}
 }
 
 /* ================= Reis kochen: Szene ================= */
@@ -926,7 +963,7 @@ function mixResult(){if(S.sub==='g_tatar'){if(!S.chopF)return null;const sal=S.c
 
 /* ================= Rendern ================= */
 function render(){
- const c=ctx,k=K(),now=performance.now();c.setTransform(1,0,0,1,0,0);c.fillStyle=k==='plate'?'#7a5034':'#6e4830';c.fillRect(0,0,cv.width,cv.height);
+ const c=ctx,k=K(),now=performance.now();c.setTransform(1,0,0,1,0,0);c.fillStyle=k==='plate'?tableCol(.08):tableCol();c.fillRect(0,0,cv.width,cv.height);
  c.setTransform(DPR*SC,0,0,DPR*SC,DPR*OX,DPR*OY);
  const board=k==='rp'||small()||k==='slice';
  if(k==='plate')c.drawImage(BG2,0,0,W,H);else if(board)c.drawImage(BG3,0,0,W,H);else{c.drawImage(BG,0,0,W,H);if(S.foil)foilOver(c,28,52,W-56,H-104)}
@@ -1098,17 +1135,16 @@ function addIng(type){
  else{const ly=S.kind==='ura'?.5:S.sub==='futo'?.7:.78;it={type,len:d.sp?0:STRIP,a:0,seed:sd(),x:d.sp?NORI.x+120+(same%4)*120:NORI.x+STRIP/2+(same%3)*STRIP,y:NORI.y+NORI.h*ly-(ti%5)*(S.sub==='futo'?18:Math.min(30,NORI.h/14))}}
  S.items.push(it);S.sel=it;dirty=true;renderTools();updateUI();
 }
-function addRow(type){const n=S.items.filter(i=>i.type===type).length,need=n%3===0?3:3-n%3;for(let i=0;i<need;i++)addIng(type)}
 function finishRoll(){S.roll.done=true;S.roll.auto=false;S.roll.cy=NORI.y+ROLL.r*.55;S.roll.anim={from:S.roll.cy,to:ROLL.cy,t0:performance.now()};toast('Gerollt!');renderTools();updateUI()}
 function rpCheck(){const R=S.rp;if(R.step===3&&!R.done&&R.mix>=1&&R.temp<=.35){R.done=true;const vs=100-Math.abs(R.vin-3)*25,ms=R.mix>2.2?100-(R.mix-2.2)*80:100,ps=100-R.peek*20;R.q=clamp((vs+ms+ps)/3,0,100);toast('Sushi-Reis fertig!');renderTools();updateUI()}}
 function startTimer(){S.tm={t0:performance.now(),run:true,v:0};renderTools()}
 function stopTimer(){const k=K(),P=S.cur;if(!S.tm)return;S.tm.run=false;const v=S.tm.v;if(k==='marinate')P.mar=v;else if(k==='grill')P.grill=v;else if(k==='fry'){}renderTools();updateUI()}
 
 /* ================= Phasen & UI ================= */
-const HINT={rp:'',nori:'Waagerecht entlang der Linie über das Blatt wischen',foil:'Matte antippen, um sie in Frischhaltefolie zu wickeln',paper:'Papierfarbe wählen',flip:'Antippen, um das Blatt zu wenden – Reis nach unten, Nori nach oben',rice:'Reis mit Finger oder Maus verteilen – oben einen Rand frei lassen',fill:'Zutat antippen (3 nebeneinander = ganze Breite) · ziehen · ⟳ drehen',roll:'Von unten nach oben über die Matte wischen, um zu rollen',top:'Topping wählen, dann auf die Rolle tippen',rpress:'Rolle antippen, um sie unter Folie anzudrücken',fry:'Teig, optional Panko, dann ins Öl – goldbraun herausnehmen',torch:'Über die Toppings streichen, um sie zu flämmen – oder Ofen',cut:'Quer über die Rolle wischen, um sie zu schneiden',cone:'Im Kreis wischen, um die Tüte zu rollen',plate:'Stücke und Beilagen auf dem Teller anordnen',
+const HINT={rp:'',nori:'Waagerecht entlang der Linie über das Blatt wischen',foil:'Matte antippen, um sie in Frischhaltefolie zu wickeln',paper:'Papierfarbe wählen',flip:'Antippen, um das Blatt zu wenden – Reis nach unten, Nori nach oben',rice:'Reis mit Finger oder Maus verteilen – oben einen Rand frei lassen',fill:'Zutat dreimal antippen = ganze Breite · ziehen · ⟳ drehen',roll:'Von unten nach oben über die Matte wischen, um zu rollen',top:'Topping wählen, dann auf die Rolle tippen',rpress:'Rolle antippen, um sie unter Folie anzudrücken',fry:'Teig, optional Panko, dann ins Öl – goldbraun herausnehmen',torch:'Über die Toppings streichen, um sie zu flämmen – oder Ofen',cut:'Quer über die Rolle wischen, um sie zu schneiden',cone:'Im Kreis wischen, um die Tüte zu rollen',plate:'Stücke und Beilagen auf dem Teller anordnen',
  slice:'Fisch wählen, dann schräg über den Block wischen',marinate:'Fisch wählen · Start und im grünen Bereich stoppen',grill:'Belag wählen · Start und im grünen Bereich stoppen',form:'Über den Reis reiben, bis er glatt und oval ist – Größe an die Linie anpassen',fish:'Belag mittig auf den Reis ziehen · optional Wasabi',press:'Fisch antippen zum Andrücken · Garnitur wählen und auftippen',ntorch:'Fisch gedrückt halten und darüber streichen',wrap:'Im Kreis um den Reis wischen, um das Nori-Band zu wickeln',gfill:'Füllung wählen und ins Schiffchen tippen',chop:'Fisch wählen, dann schnell antippen, um zu hacken',mix:'Zutaten wählen und im Kreis rühren'};
 const RPH=['Im Kreis rühren, bis das Wasser klar ist – 3 Spülgänge','Kochen starten – Deckel zu lassen','Sushi-Essig dazugeben (ideal: 3 Schuss)','Mit Schnitten unterheben und fächeln, bis der Reis abgekühlt ist'];
-function hintText(k){if(k==='rp')return RPH[Math.min(3,S.rp.step)];if(k==='rice'){if(S.kind==='ura')return'Reis bis an alle Ränder verteilen · optional Mantel wählen';if(S.kind==='temaki')return'Reis nur auf das linke Drittel verteilen'}return HINT[k]}
+function hintText(k){if(k==='rp')return RPH[Math.min(3,S.rp.step)];if(k==='rice'){if(S.kind==='ura')return'Reis bis an alle Ränder verteilen · optional Mantel wählen';if(S.kind==='temaki')return'Reis nur auf das linke Drittel verteilen'}if(k==='fill'&&S.kind==='temaki')return'Zutat antippen – sie liegt schräg auf dem Reis · ziehen · ⟳ drehen';return HINT[k]}
 function setPhase(n){
  S.phase=n;const k=K(),P=S.cur;
  if(k==='roll'){S.sel=null;S.cache.clear();S.endImg=crossImg(pieceData(ROLL.x1-26,ROLL.x1),58)}
@@ -1181,7 +1217,6 @@ function renderTools(){
   case'flip':add(tl(gl('⇅','Wenden'),0,doFlip));break;
   case'fill':Object.keys(ING).filter(t=>!S.game||!S.game.ing||S.game.ing.has(t)).forEach(t=>add(tl(im(ICON[t],ING[t].n),0,()=>addIng(t))));sep();
    {const strip=S.sel&&!ING[S.sel.type].sp;
-   add(tl(gl('⋯','3er-Reihe'),0,()=>addRow(S.sel.type),!strip||S.kind==='temaki'));
    add(tl(gl('⟳','Drehen'),0,()=>{S.sel.a+=Math.PI/12;dirty=true},!strip));
    add(tl(gl('−','Kürzer'),0,()=>{S.sel.len=Math.max(60,S.sel.len-40);dirty=true},!strip));
    add(tl(gl('+','Länger'),0,()=>{S.sel.len=Math.min(600,S.sel.len+40);dirty=true},!strip));
@@ -1196,7 +1231,7 @@ function renderTools(){
   case'cut':add(tl(gl('💧','Messer anfeuchten'),S.wet>0,()=>{S.wet=3;toast('Messer ist nass');renderTools()}));add(tl(gl('↶','Schnitt zurück'),0,()=>{S.cuts.pop();S.cache.clear();dirty=true;updateUI()},!S.cuts.length));break;
   case'cone':add(tl(gl('⟲','Auto-Tüte'),0,()=>{S.coneAuto=true},S.cone>=1));break;
   case'plate':Object.keys(GAR).forEach(g=>add(tl(im(GICON[g],GAR[g].n),0,()=>addGar(g))));sep();
-   add(tl(gl('◐','Teller'),0,()=>{const al=S.game?G.plates:[0,1,2,3,4];S.plateStyle=al[(al.indexOf(S.plateStyle)+1)%al.length];dirty=true}));
+   add(tl(gl('◐','Teller'),0,()=>{const al=[...G.plates].sort((a,b)=>a-b);S.plateStyle=al[(al.indexOf(S.plateStyle)+1)%al.length];dirty=true}));
    add(tl(gl('⟳','Drehen'),0,()=>{S.psel.a=(S.psel.a||0)+.3;dirty=true},!S.psel||(S.psel.k==='piece'&&!S.psel.P)));
    add(tl(gl('✕','Entfernen'),0,()=>{S.plate.splice(S.plate.indexOf(S.psel),1);S.psel=null;dirty=true;renderTools()},!S.psel||S.psel.k==='piece'));break;
   case'slice':case'marinate':case'grill':{const locked=k==='slice'?P.sliceCut:k==='marinate'?P.mar!=null:P.grill!=null;
@@ -1239,7 +1274,7 @@ function updateUI(){
  const bk=$('#back');
  if(small()&&k==='plate'){bk.textContent='＋ Stück';bk.disabled=S.made.length>=8}else{bk.textContent='← Zurück';bk.disabled=!canBack(k)}
  const nx=$('#next');nx.textContent=k==='plate'||S.phase>=S.phs.length-1?'Fertig ✓':k==='rp'&&!S.rp.done?'Überspringen →':small()&&S.phs[S.phase+1]==='plate'?'Anrichten →':'Weiter →';nx.disabled=(k==='roll'&&!S.roll.done);
- const rc=$('#rc'),Rc=S.recipe;
+ const rc=$('#rc'),Rc=S.show||S.recipe;
  if(Rc&&Rc.f){const fs=new Set(S.items.map(i=>i.type)),ts=new Set(S.tops.map(t=>t.type));
   rc.style.display='flex';rc.innerHTML=`<b>${Rc.n}</b>`+Rc.f.map(t=>`<span class="ch${fs.has(t)?' ok':''}"><img src="${ICON[t]}" alt="">${ING[t].n}</span>`).join('')+((Rc.t||[]).length?' · oben:'+Rc.t.map(t=>`<span class="ch${ts.has(t)?' ok':''}"><img src="${TICON[t]}" alt="">${TOP[t].n}</span>`).join(''):'')+(Rc.c?` · Mantel:<span class="ch${S.coat===Rc.c?' ok':''}"><img src="${CICON[Rc.c]}" alt="">${COAT[Rc.c]}</span>`:'')+(Rc.pp?` · Papier:<span class="ch${S.paper===Rc.pp?' ok':''}">${PAPERS[Rc.pp][0]}</span>`:'')+(SUB().p?` · ${Rc.p||SUB().p} Stücke`:'')}
  else if(S.order){const done={};S.made.forEach(P=>{const t=mainType(P);done[t]=(done[t]||0)+1});const nig=S.kind==='nigiri',D=nig?NIG:GUN,I=nig?NICON:UICON;
@@ -1272,7 +1307,8 @@ const avgOf=a=>a.reduce((s,v)=>s+v,0)/a.length;
 function showResult(rows,notes,name){
  if(S.game){gameDishDone(rows,notes,name);return}
  const tot=rows.reduce((s,r)=>s+clamp(r[1],0,100),0)/rows.length,st=clamp(Math.round(tot/20),1,5),list=S.recipe?RECIPES.filter(r=>r.s===S.recipe.s):[],idx=list.indexOf(S.recipe),nextR=idx>=0?list[idx+1]:null;
- sheet(`<button class="x" id="cl">✕</button><div class="stars">${'★'.repeat(st)}${'☆'.repeat(5-st)}</div><h2>${name}</h2><p>${['','Na ja …','Ausbaufähig','Ordentlich!','Sehr gut!','Meisterhaft – Itamae-Niveau!'][st]} · ${Math.round(tot)} Punkte</p>
+ const gl=earn(st,S.tut?'tut':S.recipe?'rec':'free',S.tut&&!tutDone.includes(S.tut.i));
+ sheet(`<button class="x" id="cl">✕</button><div class="stars">${'★'.repeat(st)}${'☆'.repeat(5-st)}</div><h2>${name}</h2><p>${['','Na ja …','Ausbaufähig','Ordentlich!','Sehr gut!','Meisterhaft – Itamae-Niveau!'][st]} · ${Math.round(tot)} Punkte</p>${gainHTML(gl)}
  ${rows.map(([n,v])=>`<div class="row"><span>${n}</span><div class="bar"><i style="width:${Math.round(clamp(v,0,100))}%"></i></div><b>${Math.round(clamp(v,0,100))}</b></div>`).join('')}
  ${notes.length?'<ul>'+[...new Set(notes)].map(n=>`<li>${n}</li>`).join('')+'</ul>':''}
  <div class="acts"><button class="bt s" id="again">Nochmal</button>${nextR?'<button class="bt p" id="nextR">Nächstes Rezept</button>':''}<button class="bt s" id="men">Menü</button></div>`);
@@ -1366,8 +1402,7 @@ const GUESTS=['Yuki','Ben','Lena','Kenji','Mia','Tom','Aiko','Jonas','Sara','Hir
 const od=(sub,rec,w)=>({sub,rec,w:w||[]});
 const CHN=[['Reis','Rice'],['Rollen','Rolls'],['Nigiri','Nigiri'],['Gunkan','Gunkan'],['Fusion','Fusion'],['Hitze','Heat'],['Omakase','Omakase']];
 const LV=[
- {ch:0,n:['Der erste Topf','The first pot'],ty:'learn',o:[od('reis',RICE)],in:['Alles beginnt mit dem Reis. Wasch ihn, bis das Wasser klar ist, und koch ihn mit geschlossenem Deckel.','Everything starts with the rice. Wash it until the water is clear and cook it with the lid on.'],kn:['Sushi-Reis wird mit Reisessig, Zucker und Salz gewürzt. Die Säure macht ihn haltbarer und bildet einen Gegenpol zum Fett des Fisches.','Sushi rice is seasoned with rice vinegar, sugar and salt. The acidity keeps it longer and balances the fat of the fish.']},
- {ch:0,n:['Essig und Temperatur','Vinegar and temperature'],ty:'learn',o:[od('reis',RICE)],in:['Heute zählt die Würze: genau drei Schuss Essig, dann unterheben und fächeln, bis der Reis abgekühlt ist.','Today the seasoning counts: exactly three splashes of vinegar, then fold and fan until the rice has cooled.'],kn:['Ursprünglich wurde Fisch in Reis fermentiert, um ihn haltbar zu machen – den Reis aß man nicht mit. Heute übernimmt Reisessig die Säure.','Originally fish was fermented in rice to preserve it – the rice was not eaten. Today rice vinegar provides the acidity.']},
+ {ch:0,n:['Der erste Topf','The first pot'],ty:'learn',o:[od('reis',RICE)],in:['Alles beginnt mit dem Reis. Wasch ihn, bis das Wasser klar ist, und koch ihn mit geschlossenem Deckel. Danach zählt die Würze: genau drei Schuss Essig, unterheben und fächeln, bis der Reis abgekühlt ist.','Everything starts with the rice. Wash it until the water is clear and cook it with the lid on. Then the seasoning counts: exactly three splashes of vinegar, fold and fan until the rice has cooled.'],kn:['Sushi-Reis wird mit Reisessig, Zucker und Salz gewürzt. Die Säure bildet einen Gegenpol zum Fett des Fisches. Ursprünglich wurde Fisch in Reis fermentiert, um ihn haltbar zu machen – den Reis aß man nicht mit.','Sushi rice is seasoned with rice vinegar, sugar and salt. The acidity balances the fat of the fish. Originally fish was fermented in rice to preserve it – the rice was not eaten.']},
  {ch:0,n:['Kappa Maki','Kappa maki'],ty:'learn',o:[od('hoso',RX_('hoso','Kappa Maki'))],in:['Deine erste Rolle: ein halbes Nori-Blatt, Reis und Gurke.','Your first roll: half a nori sheet, rice and cucumber.'],kn:['Kappa ist ein Wassergeist aus japanischen Sagen, der Gurken liebt – daher der Name Kappa Maki.','Kappa is a water spirit from Japanese folklore who loves cucumbers – hence the name kappa maki.']},
  {ch:0,n:['Tekka Maki','Tekka maki'],ty:'learn',o:[od('hoso',RX_('hoso','Tekka Maki'))],in:['Jetzt mit Thunfisch: Drück die Rolle eckig und feuchte das Messer vor dem Schneiden an.','Now with tuna: press the roll square and wet the knife before cutting.'],kn:['Ein nasses Messer und ein ziehender Schnitt verhindern, dass der Reis klebt und die Rolle zerdrückt wird.','A wet knife and one drawing cut stop the rice from sticking and the roll from being crushed.']},
  {ch:0,n:['Erster Mittagstisch','First lunch service'],ty:'service',o:[od('hoso',RX_('hoso','Sake Maki')),od('hoso',RX_('hoso','Kappa Maki'),[WS.nw]),od('hoso',RX_('hoso','Oshinko Maki'))],in:['Die ersten Gäste! Drei Bestellungen – lies die Wünsche auf den Bons genau.','The first guests! Three orders – read the wishes on the tickets carefully.'],kn:['In vielen Restaurants außerhalb Japans ist „Wasabi“ eine Paste aus Meerrettich, Senf und Farbstoff. Echte Wasabi-Wurzel ist selten und teuer.','In many restaurants outside Japan, “wasabi” is a paste of horseradish, mustard and colouring. Real wasabi root is rare and expensive.']},
@@ -1405,14 +1440,16 @@ const LV=[
 ];
 const TL={hoso:150,chu:200,futo:260,temaki:160,fried:300,ura:260,special:320,furaura:300,aburi:320,soy:240};
 const RNEED={hoso:90,chu:130,fried:130,futo:230,ura:150,special:150,furaura:150,aburi:150,soy:150,temaki:45};
-const PLATES=[['Schieferplatte',0],['Weißer Teller',40],['Holzbrett',60],['Lackteller',100],['Bambusblatt',150]];
+const PLATES=[['Schieferplatte',0],['Weißer Teller',0],['Holzbrett',60],['Lackteller',100],['Bambusblatt',150],['Steingut',120],['Goldrand',200],['Sushi-Boot',350]];
 const RANKS=['Minarai','Wakiita','Itamae','Oyakata'];
 const FISHY=new Set(['lachs','thunfisch','toro','hamachi','saba','ebi','unagi','hotate','ebitempura','surimi','ikura','tobiko','tai','amaebi','ika','tako','engawa','negitoro','spicytuna','spicysalmon','saketatar','krabbe','tunamayo','ebimayo','tobikob','tobikog','masago','uni','kanimayo','hotatemayo','sakuradenbu']);
-let G={best:{},tips:0,plates:[0],plate:0};try{Object.assign(G,JSON.parse(localStorage.getItem('sushiGame')||'{}'))}catch(e){}
+let G={best:{},tips:0,plates:[0,1],plate:0};try{Object.assign(G,JSON.parse(localStorage.getItem('sushiGame')||'{}'))}catch(e){}
+if(!G.v){const b={};Object.keys(G.best).forEach(k=>{k=+k;const v=G.best[k];if(k<=1)b[0]=Math.max(b[0]||0,v);else b[k-1]=v});G.best=b;G.v=2;if(!G.plates.includes(1))G.plates.push(1)}
 const saveG=()=>{try{localStorage.setItem('sushiGame',JSON.stringify(G))}catch(e){}};
 const minStars=i=>LV[i].ty==='exam'?4:3;
 const unlocked=i=>i===0||(G.best[i-1]||0)>=minStars(i-1);
-function rank(){return RANKS[(G.best[35]||0)>=4?3:(G.best[22]||0)>=4?2:(G.best[11]||0)>=4?1:0]}
+const RKL=['Prüfung: Wakiita','Prüfung: Itamae','Meisterprüfung'].map(n=>LV.findIndex(L=>L.n[0]===n));
+function rank(){let r=0;RKL.forEach((i,k)=>{if((G.best[i]||0)>=4)r=k+1});return RANKS[r]}
 const pieces=r=>r.o?r.o.reduce((s,o)=>s+o.n,0):0;
 const riceNeed=o=>o.sub==='reis'?0:RNEED[o.sub]||(SUBS[o.sub].base==='nigiri'?18:14)*pieces(o.rec);
 const timeLimit=o=>TL[o.sub]||(60+70*pieces(o.rec));
@@ -1429,15 +1466,10 @@ function chapterSets(ch){const ing=new Set(['gurke','avocado','karotte','sesam',
 let GS=null;
 function gameMap(){
  const rk=rank();
- sheet(`<button class="x" id="cl">←</button><h2>Der Weg zum Itamae</h2><p>Rang: <b>${rk}</b> · Trinkgeld: <b>${G.tips} ¥</b></p><div class="acts" style="margin:8px 0 4px"><button class="bt s" id="shop">Teller-Designs</button></div>
+ sheet(`<button class="x" id="cl">←</button><h2>Der Weg zum Itamae</h2><p>Rang: <b>${rk}</b> · <b>${G.tips} ¥</b></p><div class="acts" style="margin:8px 0 4px"><button class="bt s" id="shop">${tx(['Laden','Shop'])}</button><button class="bt s" id="bookB">${tx(['Sammelbuch','Collection book'])}</button></div>
  ${CHN.map((c,ci)=>`<p class="chap">Kapitel ${ci+1}: ${tx(c)}</p><div class="rl">${LV.map((L,i)=>L.ch!==ci?'':`<button data-l="${i}" ${unlocked(i)?'':'disabled'}><b>${i+1}. ${tx(L.n)}</b><small>${{learn:'Lern-Level',service:'Service',exam:'Prüfung'}[L.ty]} · ${unlocked(i)?('★'.repeat(G.best[i]||0)+'☆'.repeat(5-(G.best[i]||0))):'🔒'}</small></button>`).join('')}</div>`).join('')}`);
- $('#cl').onclick=menu;$('#shop').onclick=shop;
+ $('#cl').onclick=menu;$('#shop').onclick=()=>shop(gameMap);$('#bookB').onclick=()=>book(gameMap);
  document.querySelectorAll('.rl button[data-l]').forEach(b=>b.onclick=()=>levelIntro(+b.dataset.l));
-}
-function shop(){
- sheet(`<button class="x" id="cl">←</button><h2>Teller-Designs</h2><p>Trinkgeld: <b>${G.tips} ¥</b> – verdient mit schnellem Service.</p><div class="rl">${PLATES.map((p,i)=>`<button data-p="${i}" ${!G.plates.includes(i)&&G.tips<p[1]?'disabled':''}><b>${p[0]}</b><small>${G.plates.includes(i)?(G.plate===i?'Gewählt':'Wählen'):p[1]+' ¥ · Kaufen'}</small></button>`).join('')}</div>`);
- $('#cl').onclick=gameMap;
- document.querySelectorAll('.rl button[data-p]').forEach(b=>b.onclick=()=>{const i=+b.dataset.p;if(!G.plates.includes(i)){if(G.tips<PLATES[i][1])return;G.tips-=PLATES[i][1];G.plates.push(i)}G.plate=i;saveG();shop()});
 }
 function levelIntro(i){const L=LV[i];
  sheet(`<button class="x" id="cl">←</button><h2>${i+1}. ${tx(L.n)}</h2><p>Kapitel ${L.ch+1} · ${{learn:'Lern-Level',service:'Service',exam:'Prüfung'}[L.ty]} · mindestens ${minStars(i)} Sterne</p>
@@ -1464,35 +1496,149 @@ function startDish(j){const L=LV[GS.lv],o=GS.orders[j],need=riceNeed(o);
  GS.pot.g-=need;GS.cur=j;o.startT=performance.now();close();
  fresh(o.sub,effRecipe(o));
  const sets=chapterSets(L.ch);S.game={lv:GS.lv,ord:j,w:o.w,limit:L.ty==='learn'?0:timeLimit(o),t0:o.startT,potQ:L.ty==='learn'?null:GS.pot.q,ing:sets.ing,top:sets.top,name:tx(L.n)};
- S.plateStyle=G.plate;
+ S.plateStyle=G.plate;S.show=o.w.length?o.rec:null;
  if(o.sub!=='reis'){S.phs=S.phs.filter(p=>p!=='rp');S.phase=0}
  if(L.ty==='learn')S.tut={name:`${GS.lv+1}. ${tx(L.n)}`,rice:o.sub==='reis'};
  setPhase(0);toast(o.g+': '+o.rec.n);
 }
 function gameDishDone(rows,notes,name){
- if(S.game.pot){GS.pot={g:900,q:S.rp.q||60};toast('Neuer Reistopf: 900 g');hub();return}
+ if(S.game.pot){GS.pot={g:900,q:S.rp.q||60};if((S.rp.q||0)>=95){G.st.rq=1;checkAch();saveG()}toast('Neuer Reistopf: 900 g');hub();return}
  const L=LV[GS.lv],o=GS.orders[GS.cur];
  if(o.w.length){const ok=o.w.filter(wishOk);rows.push(['Gästewunsch',ok.length/o.w.length*100]);o.w.forEach(w=>{if(!wishOk(w))notes.unshift('Gästewunsch nicht beachtet: '+wishLabel(w))})}
  let tot=rows.reduce((s,r)=>s+clamp(r[1],0,100),0)/rows.length;if(o.w.some(w=>w.k==='al'&&!wishOk(w)))tot-=20;tot=clamp(tot,0,100);
  const el=(performance.now()-o.startT)/1000;o.tip=L.ty==='learn'?0:el<timeLimit(o)?5+Math.round(15*(1-el/timeLimit(o))):0;
  o.done=true;o.score=tot;o.stars=clamp(Math.round(tot/20),0,5);o.rows=rows;o.notes=notes;
+ const gl=earn(o.stars,'game');GS.lastGain=gl;
  if(GS.orders.every(x=>x.done))return finishLevel(rows,notes);
- sheet(`<div class="stars">${'★'.repeat(o.stars)}${'☆'.repeat(5-o.stars)}</div><h2>${o.g}: ${o.rec.n}</h2><p>${Math.round(tot)} Punkte${o.tip?` · Trinkgeld +${o.tip} ¥`:' · kein Trinkgeld (Zeit abgelaufen)'}</p>
+ sheet(`<div class="stars">${'★'.repeat(o.stars)}${'☆'.repeat(5-o.stars)}</div><h2>${o.g}: ${o.rec.n}</h2><p>${Math.round(tot)} Punkte${o.tip?` · Trinkgeld +${o.tip} ¥`:' · kein Trinkgeld (Zeit abgelaufen)'}</p>${gainHTML(gl)}
  ${rows.map(([n,v])=>`<div class="row"><span>${n}</span><div class="bar"><i style="width:${Math.round(clamp(v,0,100))}%"></i></div><b>${Math.round(clamp(v,0,100))}</b></div>`).join('')}
  ${notes.length?'<ul>'+[...new Set(notes)].slice(0,4).map(n=>`<li>${n}</li>`).join('')+'</ul>':''}
  <div class="acts"><button class="bt p" id="back2">Zurück zum Tresen</button></div>`);
  $('#back2').onclick=hub;
 }
 function finishLevel(rows,notes){const i=GS.lv,L=LV[i],avg=GS.orders.reduce((s,o)=>s+o.score,0)/GS.orders.length,st=clamp(Math.round(avg/20),0,5),pass=st>=minStars(i),first=!(G.best[i]>=minStars(i));
- let tips=GS.orders.reduce((s,o)=>s+o.tip,0);if(pass&&first)tips+=10;G.tips+=tips;G.best[i]=Math.max(G.best[i]||0,st);saveG();
+ let tips=GS.orders.reduce((s,o)=>s+o.tip,0);if(pass&&first)tips+=10;G.tips+=tips;G.earned=(G.earned||0)+tips;G.best[i]=Math.max(G.best[i]||0,st);saveG();
  const learn=L.ty==='learn',oldRank=rank();
- sheet(`<div class="stars">${'★'.repeat(st)}${'☆'.repeat(5-st)}</div>${pass?'<p class="done-mark">Bestanden!</p>':`<p class="fail">Nicht bestanden – du brauchst ${minStars(i)} Sterne.</p>`}<h2>${i+1}. ${tx(L.n)}</h2><p>${Math.round(avg)} Punkte${tips?` · Trinkgeld +${tips} ¥`:''}</p>
+ sheet(`<div class="stars">${'★'.repeat(st)}${'☆'.repeat(5-st)}</div>${pass?'<p class="done-mark">Bestanden!</p>':`<p class="fail">Nicht bestanden – du brauchst ${minStars(i)} Sterne.</p>`}<h2>${i+1}. ${tx(L.n)}</h2><p>${Math.round(avg)} Punkte${tips?` · Trinkgeld +${tips} ¥`:''}</p>${gainHTML((GS.lastGain||[]).filter(l=>l[0]!=='+').concat(checkAch()))}
  ${learn?rows.map(([n,v])=>`<div class="row"><span>${n}</span><div class="bar"><i style="width:${Math.round(clamp(v,0,100))}%"></i></div><b>${Math.round(clamp(v,0,100))}</b></div>`).join(''):GS.orders.map(o=>`<div class="row"><span>${o.g}</span><div class="bar"><i style="width:${Math.round(o.score)}%"></i></div><b>${Math.round(o.score)}</b></div>`).join('')}
  ${learn&&notes.length?'<ul>'+[...new Set(notes)].slice(0,4).map(n=>`<li>${n}</li>`).join('')+'</ul>':''}
  <div class="wcard"><b>Wusstest du?</b><div>${tx(L.kn)}</div></div>
  <div class="acts"><button class="bt s" id="again">Nochmal</button>${pass&&i<LV.length-1?'<button class="bt p" id="nextL">Nächstes Level</button>':''}<button class="bt s" id="map">Levelkarte</button></div>`);
  $('#again').onclick=()=>levelIntro(i);$('#map').onclick=gameMap;if($('#nextL'))$('#nextL').onclick=()=>levelIntro(i+1);
  if(pass&&L.ty==='exam')setTimeout(()=>toast('Neuer Rang: '+rank()),400);
+}
+
+/* ================= Yen, Laden, Sammelbuch, Erfolge ================= */
+G.earned=G.earned||G.tips||0;G.cos=G.cos||{table:0,mat:0,board:0};G.own=G.own||{table:[0],mat:[0],board:[0]};G.book=G.book||{};G.ach=G.ach||[];
+G.st=Object.assign({d:0,p5:0,cuts:0,cats:[],subs:[],rq:0},G.st||{});
+Object.assign(COS,G.cos);buildBG();
+let IMG={};try{IMG=JSON.parse(localStorage.getItem('sushiBookImg')||'{}')}catch(e){}
+const saveIMG=()=>{try{localStorage.setItem('sushiBookImg',JSON.stringify(IMG))}catch(e){}};
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+const bkey=r=>r.s+':'+r.n;
+const TRAD=new Set(['Tekka Maki','Kappa Maki','Oshinko Maki','Kanpyo Maki','Ume Shiso Maki','Natto Maki','Klassisches Futomaki','Ehomaki','Yasai Futomaki','Unagi Temaki','Thunfisch-Duo','Weißfisch','Meeresfrüchte','Tamago-Duo','Aal-Set','Shime Saba','Zuke & Kobujime']);
+const MODJ=new Set(['Sake Maki','Negitoro Maki','Ebi Mayo Maki','Kaisen Futomaki','Sake Temaki','Lachs-Trio','Spargel-Nigiri','Aburi-Trio','Engawa-Set','Veggie-Nigiri','Garten','Ikura-Duo','Tobiko-Trio','Uni & Ikura','Masago','Negitoro','Kani Salad','Corn Mayo','Tuna Mayo','Wakame','Ebi Mayo']);
+const origin=r=>TRAD.has(r.n)?'T':MODJ.has(r.n)?'M':'F';
+const ORI={T:[['Traditionell','Traditional'],['Gehört zum klassischen Repertoire der japanischen Sushi-Küche.','Part of the classic repertoire of Japanese sushi.']],
+ M:[['Modern japanisch','Modern Japanese'],['Im 20. Jahrhundert in Japan entstanden oder dort populär geworden.','Created or popularised in Japan during the 20th century.']],
+ F:[['Fusion','Fusion'],['Außerhalb Japans entstanden, oft in Nordamerika – mit westlichen Zutaten wie Frischkäse, Avocado oder scharfer Mayo.','Created outside Japan, often in North America – with Western ingredients such as cream cheese, avocado or spicy mayo.']]};
+const ORX=[[/^Sake /,['Lachs kam erst in den 1980er-Jahren ins Sushi – durch eine Kampagne norwegischer Lachszüchter in Japan.','Salmon only entered sushi in the 1980s – through a campaign by Norwegian salmon farmers in Japan.']],
+ [/^g_/,['Das Gunkan („Kriegsschiff“) wurde in den 1940er-Jahren in Tokio erfunden, damit lose Beläge wie Rogen auf dem Reis halten.','The gunkan (“battleship”) was invented in Tokyo in the 1940s so loose toppings such as roe stay on the rice.']]];
+const ACH=[
+ {k:'d1',n:['Erster Bissen','First bite'],d:['Ein Gericht fertigstellen','Finish a dish'],y:10,p:()=>[G.st.d,1]},
+ {k:'d10',n:['Fleißige Hände','Busy hands'],d:['10 Gerichte fertigstellen','Finish 10 dishes'],y:30,p:()=>[G.st.d,10]},
+ {k:'d50',n:['Routine','Routine'],d:['50 Gerichte fertigstellen','Finish 50 dishes'],y:100,p:()=>[G.st.d,50]},
+ {k:'s5',n:['Perfektion','Perfection'],d:['Ein Gericht mit 5 Sternen','A five-star dish'],y:20,p:()=>[G.st.p5,1]},
+ {k:'s50',n:['Handwerk','Craftsmanship'],d:['10 Gerichte mit 5 Sternen','Ten five-star dishes'],y:80,p:()=>[G.st.p5,10]},
+ {k:'cut',n:['Scharfe Klinge','Sharp blade'],d:['100 Schnitte durch Rollen','100 cuts through rolls'],y:50,p:()=>[G.st.cuts,100]},
+ {k:'rice',n:['Reismeister','Rice master'],d:['Sushi-Reis mit mindestens 95 Punkten kochen','Cook sushi rice with at least 95 points'],y:40,p:()=>[G.st.rq,1]},
+ {k:'cats',n:['Weltenbummler','Globetrotter'],d:['In allen vier Kategorien etwas zubereiten','Make something in all four categories'],y:40,p:()=>[G.st.cats.length,4]},
+ {k:'nig',n:['Nigiri-Vielfalt','Nigiri variety'],d:['Alle fünf Nigiri-Arten zubereiten','Make all five nigiri styles'],y:60,p:()=>[G.st.subs.filter(x=>x.startsWith('n_')).length,5]},
+ {k:'gun',n:['Kleine Flotte','Small fleet'],d:['Alle drei Gunkan-Arten zubereiten','Make all three gunkan styles'],y:50,p:()=>[G.st.subs.filter(x=>x.startsWith('g_')).length,3]},
+ {k:'b10',n:['Sammler','Collector'],d:['10 Einträge im Sammelbuch','10 entries in the collection book'],y:50,p:()=>[Object.keys(G.book).length,10]},
+ {k:'b40',n:['Feinschmecker','Gourmet'],d:['40 Einträge im Sammelbuch','40 entries in the collection book'],y:120,p:()=>[Object.keys(G.book).length,40]},
+ {k:'ball',n:['Enzyklopädie','Encyclopedia'],d:['Alle Rezepte im Sammelbuch','Every recipe in the collection book'],y:300,p:()=>[Object.keys(G.book).length,RECIPES.length]},
+ {k:'fus',n:['Grenzgänger','Border crosser'],d:['Je 5 traditionelle und 5 Fusion-Gerichte im Sammelbuch','5 traditional and 5 fusion dishes in the book'],y:50,p:()=>{const v=RECIPES.filter(r=>G.book[bkey(r)]);return[Math.min(5,v.filter(r=>origin(r)==='T').length)+Math.min(5,v.filter(r=>origin(r)==='F').length),10]}},
+ {k:'rk1',n:['Wakiita','Wakiita'],d:['Die Prüfung zum Wakiita bestehen','Pass the Wakiita exam'],y:80,p:()=>[RANKS.indexOf(rank())>=1?1:0,1]},
+ {k:'rk3',n:['Oyakata','Oyakata'],d:['Die Meisterprüfung bestehen','Pass the master exam'],y:250,p:()=>[RANKS.indexOf(rank())>=3?1:0,1]},
+ {k:'shop',n:['Eingerichtet','Moved in'],d:['Etwas im Laden kaufen','Buy something in the shop'],y:15,p:()=>[(G.plates.length>2||G.own.table.length+G.own.mat.length+G.own.board.length>3)?1:0,1]},
+];
+function checkAch(){const out=[];ACH.forEach(a=>{if(G.ach.includes(a.k))return;const[v,m]=a.p();if(v>=m){G.ach.push(a.k);G.tips+=a.y;G.earned+=a.y;out.push(tx(['Erfolg: ','Achievement: '])+tx(a.n)+' +'+a.y+' ¥')}});
+ out.forEach((t,i)=>setTimeout(()=>toast(t),600+i*1900));return out}
+function snapPlate(){try{const ps=S.psel;S.psel=null;render();S.psel=ps;const k=mk(240,180),c=k.getContext('2d');c.drawImage(cv,DPR*(OX+40*SC),DPR*(OY+90*SC),DPR*SC*640,DPR*SC*480,0,0,240,180);return k.toDataURL('image/jpeg',.72)}catch(e){return null}}
+/* Wird bei jedem fertigen Gericht aufgerufen. mode: free | rec | game | tut */
+function earn(st,mode,first){const lines=[];let y=0;
+ G.st.d++;if(st>=5)G.st.p5++;if(S.cuts&&S.cuts.length&&isRoll())G.st.cuts+=S.cuts.length;
+ const cat=SUBS[S.sub].cat;if(cat&&!G.st.cats.includes(cat))G.st.cats.push(cat);if(!G.st.subs.includes(S.sub))G.st.subs.push(S.sub);
+ if(S.rp&&S.rp.done&&(S.rp.q||0)>=95)G.st.rq=1;
+ if(mode==='rec')y+=st*3;else if(mode==='free')y+=st*2;else if(mode==='tut'&&first)y+=25;
+ const R=S.recipe,r=R&&RECIPES.find(x=>x.s===R.s&&x.n===R.n);
+ if(r&&st>=3){const key=bkey(r),e=G.book[key];
+  if(!e){G.book[key]={st};y+=20;lines.push(tx(['Neu im Sammelbuch: ','New in the collection book: '])+r.n+' +20 ¥');const im=snapPlate();if(im){IMG[key]=im;saveIMG()}}
+  else if(st>e.st){e.st=st;lines.push(tx(['Neuer Bestwert im Sammelbuch','New best in the collection book']));const im=snapPlate();if(im){IMG[key]=im;saveIMG()}}}
+ if(y){G.tips+=y;G.earned+=y;lines.unshift('+'+y+' ¥')}
+ lines.push(...checkAch());saveG();return lines}
+const gainHTML=l=>l.length?`<p class="gain">${l.join(' · ')}</p>`:'';
+
+/* ---------- Laden ---------- */
+const PV={};
+function pvPlate(i){const id='p'+i+'_'+COS.table;if(PV[id])return PV[id];const k=mk(W,H),c=k.getContext('2d');c.drawImage(BG2,0,0,W,H);const o=S.plateStyle;S.plateStyle=i;drawPlate(c);S.plateStyle=o;const t=mk(216,192);t.getContext('2d').drawImage(k,0,0,216,192);return PV[id]=t.toDataURL('image/jpeg',.8)}
+function pvCos(kind,i){const id=kind+i;if(PV[id])return PV[id];const k=mk(216,150),c=k.getContext('2d'),o=COS[kind];COS[kind]=i;
+ if(kind==='table')tableFill(c,216,150,3);
+ else if(kind==='mat'){tableFill(c,216,150,3);const M=MATS[i];for(let y=8;y<146;y+=13){const g=c.createLinearGradient(0,y,0,y+12);g.addColorStop(0,M[3][0]);g.addColorStop(.5,M[3][1]);g.addColorStop(1,M[3][2]);c.fillStyle=g;rr(c,10,y,196,12,5);c.fill()}c.strokeStyle=M[4];c.lineWidth=2;[60,156].forEach(x=>{c.beginPath();c.moveTo(x,8);c.lineTo(x,146);c.stroke()})}
+ else{tableFill(c,216,150,4);const b=mk(180,118);boardFill(b.getContext('2d'),180,118);c.fillStyle='rgba(0,0,0,.35)';rr(c,22,22,180,118,10);c.fill();c.save();rr(c,18,16,180,118,10);c.clip();c.drawImage(b,18,16);c.restore()}
+ COS[kind]=o;return PV[id]=k.toDataURL('image/jpeg',.8)}
+const SHOPT={plate:['Teller','Plates'],table:['Tisch','Table'],mat:['Matte','Mat'],board:['Brett','Board']};
+const LISTS={table:TABLES,mat:MATS,board:BOARDS};
+function shop(back,tab){tab=tab||'plate';back=back||menu;
+ const items=tab==='plate'?PLATES.map((p,i)=>({n:p[0],y:p[1],own:G.plates.includes(i),on:G.plate===i,img:pvPlate(i)})):LISTS[tab].map((t,i)=>({n:tx([t[0],t[1]]),y:t[2],own:G.own[tab].includes(i),on:COS[tab]===i,img:pvCos(tab,i)}));
+ sheet(`<button class="x" id="cl">←</button><h2>${tx(['Laden','Shop'])}</h2><p class="wallet">${G.tips} ¥ · ${tx(['verdient in allen Modi','earned in every mode'])}</p>
+ <div class="tabs">${Object.keys(SHOPT).map(k=>`<button data-t="${k}" class="${k===tab?'on':''}">${tx(SHOPT[k])}</button>`).join('')}</div>
+ <div class="shopg">${items.map((it,i)=>`<button data-i="${i}" class="${it.on?'on':''}" ${!it.own&&G.tips<it.y?'disabled':''}><img src="${it.img}" alt=""><b>${it.n}</b><small>${it.own?(it.on?tx(['Ausgewählt','Selected']):tx(['Auswählen','Select'])):it.y+' ¥ · '+tx(['Kaufen','Buy'])}</small></button>`).join('')}</div>`);
+ $('#cl').onclick=back;
+ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>shop(back,b.dataset.t));
+ document.querySelectorAll('.shopg button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,it=items[i];
+  if(!it.own){if(G.tips<it.y)return;G.tips-=it.y;if(tab==='plate')G.plates.push(i);else G.own[tab].push(i);toast(tx(['Gekauft: ','Bought: '])+it.n)}
+  if(tab==='plate'){G.plate=i;if(S&&K()==='plate'){S.plateStyle=i;dirty=true}}else{COS[tab]=i;G.cos[tab]=i;buildBG();Object.keys(PV).forEach(k=>{if(k[0]==='p')delete PV[k]})}
+  checkAch();saveG();shop(back,tab)});
+}
+
+/* ---------- Sammelbuch ---------- */
+function book(back){back=back||menu;const n=Object.keys(G.book).length;
+ const card=(r,i)=>{const e=G.book[bkey(r)],im=IMG[bkey(r)];return`<button data-i="${i}" class="${e?'':'lock'}">${e&&im?`<img src="${im}" alt="">`:`<div class="ph">${e?'✓':'?'}</div>`}<b>${r.n}</b><small>${e?'★'.repeat(e.st)+'☆'.repeat(5-e.st):SUBS[r.s].n}</small></button>`};
+ sheet(`<button class="x" id="cl">←</button><h2>${tx(['Sammelbuch','Collection book'])}</h2><p>${n}/${RECIPES.length} · ${tx(['Jedes Rezept, das du mit mindestens 3 Sternen schaffst, landet hier – im Rezeptmodus oder im Spielmodus.','Every recipe you make with at least 3 stars lands here – in recipe mode or game mode.'])}</p>
+ <div class="bar" style="margin:8px 0"><i style="width:${n/RECIPES.length*100}%"></i></div>
+ ${CATS.map(C=>`<p class="chap">${C.n}</p><div class="shopg bk">${RECIPES.map((r,i)=>SUBS[r.s].cat===C.k?card(r,i):'').join('')}</div>`).join('')}`);
+ $('#cl').onclick=back;
+ document.querySelectorAll('.bk button').forEach(b=>b.onclick=()=>bookEntry(+b.dataset.i,back));
+}
+function bookEntry(i,back){const r=RECIPES[i],key=bkey(r),e=G.book[key],o=origin(r),ex=ORX.filter(([re])=>re.test(r.n)||re.test(r.s)).map(x=>tx(x[1]));
+ sheet(`<button class="x" id="cl">←</button>${e&&IMG[key]?`<img class="bimg" src="${IMG[key]}" alt="">`:''}<h2>${r.n}</h2><p>${SUBS[r.s].n} · ${CATS.find(c=>c.k===SUBS[r.s].cat).n}</p>
+ ${e?`<div class="stars">${'★'.repeat(e.st)}${'☆'.repeat(5-e.st)}</div>`:`<p><i>${tx(['Noch nicht gesammelt – schaffe dieses Rezept mit mindestens 3 Sternen.','Not collected yet – make this recipe with at least 3 stars.'])}</i></p>`}
+ <div class="wcard"><b>${r.d}</b><div><span class="ch ori ${o}">${tx(ORI[o][0])}</span> ${tx(ORI[o][1])}${ex.length?' '+ex.join(' '):''}</div></div>
+ <div class="acts"><button class="bt p" id="cook">${tx(['Zubereiten','Cook it'])}</button><button class="bt s" id="bk">${tx(['Zum Sammelbuch','Back to the book'])}</button></div>`);
+ $('#cl').onclick=()=>book(back);$('#bk').onclick=()=>book(back);$('#cook').onclick=()=>{close();fresh(r.s,r);toast(r.d)};
+}
+
+/* ---------- Erfolge ---------- */
+function achList(back){back=back||menu;
+ sheet(`<button class="x" id="cl">←</button><h2>${tx(['Erfolge','Achievements'])}</h2><p>${G.ach.length}/${ACH.length} · ${tx(['Insgesamt verdient: ','Earned in total: '])}${G.earned} ¥</p>
+ <div class="achl">${ACH.map(a=>{const[v,m]=a.p(),ok=G.ach.includes(a.k);return`<div class="ach ${ok?'ok':''}"><i>${ok?'✓':Math.min(v,m)+'/'+m}</i><div><b>${tx(a.n)}</b><small>${tx(a.d)}</small></div><span>+${a.y} ¥</span></div>`}).join('')}</div>`);
+ $('#cl').onclick=back;
+}
+
+/* ---------- Spielstand sichern ---------- */
+function saveMenu(){
+ sheet(`<button class="x" id="cl">←</button><h2>${tx(['Spielstand','Save data'])}</h2>
+ <p>${tx(['Dein Fortschritt wird automatisch auf diesem Gerät gespeichert und bleibt bei Updates erhalten. Er geht verloren, wenn du die Browserdaten löschst oder die App deinstallierst – und er wandert nicht automatisch auf andere Geräte.','Your progress is saved automatically on this device and survives updates. It is lost if you clear the browser data or uninstall the app – and it does not move to other devices by itself.'])}</p>
+ <p>${tx(['Mit einer Sicherungsdatei kannst du ihn aufheben oder auf ein anderes Gerät mitnehmen.','A backup file lets you keep it safe or take it to another device.'])}</p>
+ <div class="acts"><button class="bt p" id="exp">${tx(['Sicherung herunterladen','Download backup'])}</button><button class="bt s" id="imp">${tx(['Sicherung laden','Load backup'])}</button></div><input type="file" id="impf" accept=".json,application/json" hidden>`);
+ $('#cl').onclick=menu;
+ $('#exp').onclick=()=>{const data={app:'sushi-studio',v:1,date:new Date().toISOString(),game:G,tut:tutDone,lang:LANG,img:IMG};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='sushi-studio-spielstand.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast(tx(['Sicherung gespeichert','Backup saved']))};
+ $('#imp').onclick=()=>$('#impf').click();
+ $('#impf').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(d.app!=='sushi-studio'||!d.game)throw 0;
+   localStorage.setItem('sushiGame',JSON.stringify(d.game));localStorage.setItem('sushiTut',JSON.stringify(d.tut||[]));localStorage.setItem('sushiBookImg',JSON.stringify(d.img||{}));if(d.lang)localStorage.setItem('sushiLang',d.lang);location.reload()}catch(e){toast(tx(['Das ist keine gültige Sicherung','That is not a valid backup']))}};rd.readAsText(f)};
 }
 
 /* ================= Tutorial ================= */
@@ -1519,10 +1665,11 @@ function coachInfo(){const k=K(),P=S.cur,R=S.rp,L=S.tut,Rc=S.recipe,lid=L.i,go={
   case'nori':if(S.noriCut)return{t:'Sauber geschnitten! Tippe auf „Weiter“.',next:1};{const y=NB-SUB().frac*480;return{t:SUB().frac>.6?'Für diese Rolle brauchst du ein Dreiviertel-Blatt. Wische waagerecht entlang der gestrichelten Linie.':'Für diese Rolle brauchst du ein halbes Nori-Blatt. Wische waagerecht entlang der gestrichelten Linie.',g:{l:[[NORI.x-10,y],[NORI.x+NORI.w+10,y]]}}}
   case'foil':if(S.foil)return go;return{t:'Bei Inside-Out würde der Reis an der Matte kleben. Tippe die Matte an, um sie in Frischhaltefolie zu wickeln.',g:{p:[CX,600]}};
   case'rice':{const cov=coverage();if(S.kind==='ura'){if(cov<.7)return{t:'Verteile den Reis bis an alle Ränder – mit dem Finger oder mit „Gleichmäßig“.',tools:['Gleichmäßig'],g:{r:[CX,NORI.y+NORI.h/2]}};if(Rc&&Rc.c&&S.coat!==Rc.c)return{t:'Jetzt der Mantel: Wähle den „Sesam-Mantel“.',tools:['Sesam-Mantel']};return go}
+   if(S.kind==='temaki'){if(cov<.7)return{t:'Verteile den Reis nur auf das linke Drittel, links der gestrichelten Linie. Rechts bleibt das Nori frei, damit sich die Tüte schließen lässt.',tools:['Gleichmäßig'],g:{r:[NORI.x+gxMax()*GC/2,NORI.y+NORI.h*.55]}};return go}
    if(cov<.7)return{t:'Verteile den Reis mit dem Finger. Oben bleibt ein schmaler Rand frei, damit die Rolle schließt. „Gleichmäßig“ hilft dir dabei.',tools:['Gleichmäßig'],g:{r:[CX,NORI.y+NORI.h*.6]}};return go}
   case'flip':if(S.flipped)return go;return{t:'Jetzt das Blatt wenden: Tippe darauf, dann liegt der Reis unten und das Nori oben.',g:{p:[CX,NORI.y+NORI.h/2]}};
   case'fill':{const miss=Rc&&Rc.f?Rc.f.filter(t=>!S.items.some(i=>i.type===t)):[];if(miss.length)return{t:`Tippe auf „${ING[miss[0]].n}“, um die Zutat aufs Nori zu legen.`,tools:[ING[miss[0]].n]};
-   const nf=Rc&&Rc.f?Rc.f.find(t=>!fullWidth(t)):null;if(nf){return{t:'Eine Portion reicht nur über ein Drittel. Wähle die Zutat aus und tippe auf „3er-Reihe“ – dann reicht sie über die ganze Breite.',tools:S.sel&&S.sel.type===nf?['3er-Reihe']:[ING[nf].n]}}return go}
+   const nf=Rc&&Rc.f&&S.kind!=='temaki'?Rc.f.find(t=>!fullWidth(t)):null;if(nf){return{t:`Eine Portion reicht nur über ein Drittel. Tippe noch einmal auf „${ING[nf].n}“ – drei Portionen nebeneinander reichen über die ganze Breite.`,tools:[ING[nf].n]}}return go}
   case'roll':if(!S.roll.done)return{t:'Rollen: Wische von unten nach oben über die Matte. Die Bambusmatte wickelt das Nori um die Füllung.',tools:['Auto-Rollen'],g:{l:[[CX,NB-20],[CX,NORI.y+30]]}};
    if(S.sub==='hoso'&&!S.square)return{t:'Hosomaki werden klassisch eckig gedrückt – tippe auf „Eckig drücken“.',tools:['Eckig drücken']};return go;
   case'top':{const tl3=(Rc&&Rc.t)||[],m=tl3.find(t=>!S.tops.some(x=>x.type===t));if(!tl3.length)return{t:'Dieses Rezept kommt ohne Topping aus – tippe einfach auf „Weiter“.',next:1};if(m)return{t:`Wähle „${TOP[m].n}“ und tippe mehrmals auf die Rolle, damit es über die ganze Länge reicht.`,tools:[TOP[m].n],g:{p:[ROLL.x0+100+S.tops.length*90%480,ROLL.cy]}};return go}
@@ -1582,9 +1729,10 @@ const THUMB={};
 })();
 function menu(){
  sheet(`<div class="lang"><button data-l="de" class="${LANG==='de'?'on':''}">Deutsch</button><button data-l="en" class="${LANG==='en'?'on':''}">English</button></div><div class="hero" style="background-image:url(${heroSrc})"></div><h2>Sushi Studio</h2><p>Reis formen, belegen, rollen, schneiden, anrichten – alles mit eigenen Händen.</p>
- <div class="big"><button id="mTut" class="tut"><b>Tutorial</b><span>Schritt für Schritt lernen – drei kurze Lektionen.</span></button><button id="mGame" class="tut"><b>Der Weg zum Itamae</b><span>Spielmodus: vom Lehrling zum Meister – 36 Level in 7 Kapiteln.</span></button><button id="mFree"><b>Freies Spiel</b><span>Ohne Vorgaben – du entscheidest alles selbst.</span></button><button id="mRec"><b>Rezepte</b><span>${RECIPES.length} Rezepte – mit Bewertung.</span></button></div>`);
+ <div class="big"><button id="mTut" class="tut"><b>Tutorial</b><span>Schritt für Schritt lernen – drei kurze Lektionen.</span></button><button id="mGame" class="tut"><b>Der Weg zum Itamae</b><span>Spielmodus: vom Lehrling zum Meister – 35 Level in 7 Kapiteln.</span></button><button id="mFree"><b>Freies Spiel</b><span>Ohne Vorgaben – du entscheidest alles selbst.</span></button><button id="mRec"><b>Rezepte</b><span>${RECIPES.length} Rezepte – mit Bewertung.</span></button></div>
+ <div class="m2"><button id="mShop"><b>${tx(['Laden','Shop'])}</b><span>${G.tips} ¥</span></button><button id="mBook"><b>${tx(['Sammelbuch','Collection'])}</b><span>${Object.keys(G.book).length}/${RECIPES.length}</span></button><button id="mAch"><b>${tx(['Erfolge','Achievements'])}</b><span>${G.ach.length}/${ACH.length}</span></button></div><button class="sv" id="mSave">${tx(['Spielstand sichern','Back up progress'])}</button>`);
  document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
- $('#mTut').onclick=lessonMenu;$('#mGame').onclick=gameMap;$('#mFree').onclick=()=>pickCat('free');$('#mRec').onclick=()=>pickCat('rec');
+ $('#mTut').onclick=lessonMenu;$('#mGame').onclick=gameMap;$('#mFree').onclick=()=>pickCat('free');$('#mRec').onclick=()=>pickCat('rec');$('#mShop').onclick=()=>shop(menu);$('#mBook').onclick=()=>book(menu);$('#mAch').onclick=()=>achList(menu);$('#mSave').onclick=saveMenu;
 }
 function pickCat(mode){
  sheet(`<button class="x" id="cl">←</button><h2>${mode==='free'?'Freies Spiel':'Rezepte'}</h2><p>Was möchtest du zubereiten?</p><div class="types">${CATS.map(t=>`<button data-k="${t.k}"><img src="${THUMB[t.t]}" alt=""><b>${t.n}</b><span>${t.d}${mode==='rec'?' · '+RECIPES.filter(r=>SUBS[r.s].cat===t.k).length+' Rezepte':''}</span></button>`).join('')}</div>`);
