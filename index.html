@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Sushi Studio">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="claude:search" content="Sushi Studio ist ein Browser-Spiel auf Deutsch und Englisch, in dem man Sushi Schritt für Schritt selbst zubereitet: Reis kochen, Rollen (Maki, Futomaki, Temaki, Inside-Out, Special, frittiert), Nigiri und Gunkan. Mit Tutorial, freiem Spiel, 74 Rezepten, dem Spielmodus „Der Weg zum Itamae“ mit 50 Leveln und abnehmenden Rezept-Hilfen, Messer schleifen, Wasabi reiben, einem Zutaten-Glossar, Zutaten-Vorbereitung (Fisch in Streifen, Gurke entkernen, Avocado schälen), mehreren Nigiri-Scheiben auf einmal, einem Yen-Laden für Teller, Tische, Matten und Bretter, einem Sammelbuch und Erfolgen.">
+<meta name="claude:search" content="Sushi Studio ist ein Browser-Spiel auf Deutsch und Englisch, in dem man Sushi Schritt für Schritt selbst zubereitet: Reis kochen, Rollen (Maki, Futomaki, Temaki, Inside-Out, Special, frittiert), Nigiri und Gunkan. Mit Tutorial, freiem Spiel, 74 Rezepten, dem Spielmodus „Der Weg zum Itamae“ mit 50 Leveln und abnehmenden Rezept-Hilfen, Messer schleifen, Wasabi reiben, einem Zutaten-Glossar, Statistik, einem endlosen Karrieremodus „Mein eigener Laden“, Zutaten-Vorbereitung (Fisch in Streifen, Gurke entkernen, Avocado schälen), mehreren Nigiri-Scheiben auf einmal, einem Yen-Laden für Teller, Tische, Matten und Bretter, einem Sammelbuch und Erfolgen.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -119,6 +119,9 @@ footer{padding:0 8px max(8px,env(safe-area-inset-bottom))}
 .shopg{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:8px}.shopg button{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:6px;text-align:left}.shopg button.on{border-color:var(--red);box-shadow:inset 0 0 0 2px var(--red)}.shopg img{width:100%;border-radius:8px;display:block;aspect-ratio:4/3;object-fit:cover}.shopg b{display:block;font-size:13px;margin-top:4px;line-height:1.15}.shopg small{color:var(--mut);font-size:12px}.shopg button:disabled{opacity:.45}
 .shopg.bk{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.shopg .ph{aspect-ratio:4/3;border-radius:8px;background:var(--chip);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:var(--mut)}.shopg button.lock b{color:var(--mut)}
 .bimg{width:100%;border-radius:14px;margin:4px 0 10px;display:block}
+.bt.danger{background:#b3261e;color:#fff;border-color:#b3261e}.bt.s.danger{background:transparent;color:#b3261e;border:1.5px solid #b3261e}
+.srow{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--line)}.srow b{text-align:right}
+.spark{display:flex;align-items:flex-end;gap:2px;height:44px;margin:8px 0 2px}.spark i{flex:1;background:#e0a92a;border-radius:2px 2px 0 0;min-height:3px}
 .gain{color:#2f7a3a!important;font-weight:700}
 .wallet{font-weight:700;color:var(--ink)!important}
 .achl{display:grid;gap:6px;margin-top:10px}.ach{display:grid;grid-template-columns:52px 1fr auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--bg)}.ach i{font-style:normal;font-weight:800;text-align:center;color:var(--mut);font-size:13px}.ach.ok i{color:#2f7a3a;font-size:22px}.ach b{display:block;font-size:14px}.ach small{color:var(--mut)}.ach span{font-weight:700;font-size:13px;color:var(--mut)}.ach.ok{border-color:#2f7a3a66}
@@ -1345,11 +1348,13 @@ function updateUI(){
  else if(S.game){rc.style.display='flex';rc.innerHTML=`<b>${S.recipe?S.recipe.n:''}</b>`}else rc.style.display='none';
  if(S.game&&S.game.w&&S.game.w.length){rc.style.display='flex';rc.insertAdjacentHTML('beforeend',S.game.w.map(w=>`<span class="ch al">${wishLabel(w)}</span>`).join(''))}
  if(S.game&&S.game.limit){rc.style.display='flex';rc.insertAdjacentHTML('beforeend','<span class="ch" id="tmr"></span>');updTimer()}
+ if(S.game&&S.game.car&&!S.game.carPrep&&GS&&GS.car){rc.style.display='flex';rc.insertAdjacentHTML('beforeend',`<button class="peek" id="abort">${tx(['Bon abbrechen','Drop order'])}</button>`);$('#abort').onclick=carAbort}
+ if(S.game&&S.game.carPrep){nx.textContent=tx(['Fertig','Done'])+' ✓'}
  if(['top','cut','press','gfill','fish','slice','marinate','grill','fry','nori','foil','paper','rp','chop','mix'].includes(k))renderTools();
  coach();
 }
 $('#next').onclick=()=>{
- const k=K();
+ const k=K();if(S.game&&S.game.carPrep){carPrepDone();return}
  if(k==='rp'&&!S.rp.done){if(S.sub==='reis'){toast('Erst Reis kochen oder überspringen');return}S.rp.skip=true;S.rp.q=null;toast('Fertiger Reis wird verwendet')}
  if(k==='rice'&&coverage()<.25)toast('Noch recht wenig Reis …');
  const m=check(k);if(m){toast(m);return}
@@ -1574,7 +1579,7 @@ function startLevel(i){const L=LV[i];
  if(L.knife)G.knife=L.knife;
  if(L.ty==='learn'){startDish(0)}else hub();
 }
-function hub(){const L=LV[GS.lv],done=GS.orders.filter(o=>o.done).length,pct=Math.min(100,GS.pot.g/9);
+function hub(){if(GS&&GS.car)return carHub();const L=LV[GS.lv],done=GS.orders.filter(o=>o.done).length,pct=Math.min(100,GS.pot.g/9);
  sheet(`<h2>${tx(L.n)}</h2><p>${{service:'Service',exam:'Prüfung'}[L.ty]} · ${done}/${GS.orders.length} serviert</p>
  <div class="pot"><div><b>Reistopf</b> ${GS.pot.g} g · Qualität ${Math.round(GS.pot.q)}</div><div class="bar"><i style="width:${pct}%"></i></div><button class="bt s" id="cook">Neuen Topf kochen</button></div>
  <div class="pot"><div><b>${tx(['Messer','Knife'])}</b> ${tx(['Schärfe','Sharpness'])} ${Math.round(G.knife)} %</div><button class="bt s" id="shp">${tx(['Schleifen','Sharpen'])}</button>${GS.wsb?`<div style="margin-top:8px"><b>Wasabi</b> ${GS.wsb.n} ${tx(['Portionen','portions'])}${GS.wsb.n?' · '+(wsbAge()>WSB_FRESH?tx(['nicht mehr frisch','no longer fresh']):tx(['frisch','fresh'])):''}</div><button class="bt s" id="grt">${tx(['Wasabi reiben','Grate wasabi'])}</button>`:''}</div>
@@ -1596,7 +1601,8 @@ function startDish(j){const L=LV[GS.lv],o=GS.orders[j],need=riceNeed(o);
  setPhase(0);toast(o.g+': '+o.rec.n);
 }
 function gameDishDone(rows,notes,name){
- if(S.game.pot){GS.pot={g:900,q:S.rp.q||60};if((S.rp.q||0)>=95){G.st.rq=1;checkAch();saveG()}toast('Neuer Reistopf: 900 g');hub();return}
+ if(S.game.pot){G.st.pots=(G.st.pots||0)+1;G.st.rqb=Math.max(G.st.rqb||0,S.rp.q||0);GS.pot={g:900,q:S.rp.q||60};if((S.rp.q||0)>=95){G.st.rq=1;checkAch();saveG()}toast('Neuer Reistopf: 900 g');hub();return}
+ if(GS.car)return carDishDone(rows,notes);
  const L=LV[GS.lv],o=GS.orders[GS.cur];
  if(o.w.length){const ok=o.w.filter(wishOk);rows.push(['Gästewunsch',ok.length/o.w.length*100]);o.w.forEach(w=>{if(!wishOk(w))notes.unshift('Gästewunsch nicht beachtet: '+wishLabel(w)+wishWhy(w))})}
  let tot=rows.reduce((s,r)=>s+clamp(r[1],0,100),0)/rows.length;if(o.w.some(w=>w.k==='al'&&!wishOk(w)))tot-=20;tot=clamp(tot,0,100);
@@ -1644,7 +1650,7 @@ const prepTypes=()=>Object.keys(PREP).filter(t=>ING[t]&&(!S.game||!S.game.ing||S
 function stepIdeal(st,i){if(st.id==='halve'||st.id==='seed')return CY;return OBY+OBH*(i+1)/(st.n+1)}
 function prepSelect(t){S.pw={type:t,step:0,cnt:0,cuts:[],q:[],seed:sd()};renderTools();updateUI();dirty=true}
 function prepStepDone(){const w=S.pw,st=PREP[w.type][w.step];w.step++;w.cnt=0;w.cuts=[];
- if(w.step>=PREP[w.type].length){const q=w.q.length?w.q.reduce((a,b)=>a+b,0)/w.q.length:100;S.prepped[w.type]=(S.prepped[w.type]||0)+3;S.prepQ.push(q);
+ if(w.step>=PREP[w.type].length){const q=w.q.length?w.q.reduce((a,b)=>a+b,0)/w.q.length:100;S.prepped[w.type]=(S.prepped[w.type]||0)+3;G.st.preps=(G.st.preps||0)+1;S.prepQ.push(q);
   toast(tx([`${ING[w.type].n} vorbereitet – 3 Portionen`,`${ING[w.type].n} ready – 3 portions`]));S.pw=null}
  renderTools();updateUI();dirty=true}
 function prepEnd(d,p){const w=S.pw;if(!w){toast('Wähle zuerst eine Zutat');return}const st=PREP[w.type][w.step],s=d.s,pts=d.pts,dx=p.x-s.x,dy=p.y-s.y,tap=Math.hypot(dx,dy)<14;
@@ -1838,7 +1844,12 @@ function checkAch(){const out=[];ACH.forEach(a=>{if(G.ach.includes(a.k))return;c
 function snapPlate(){try{const ps=S.psel;S.psel=null;render();S.psel=ps;const k=mk(240,180),c=k.getContext('2d');c.drawImage(cv,DPR*(OX+40*SC),DPR*(OY+90*SC),DPR*SC*640,DPR*SC*480,0,0,240,180);return k.toDataURL('image/jpeg',.72)}catch(e){return null}}
 /* Wird bei jedem fertigen Gericht aufgerufen. mode: free | rec | game | tut */
 function earn(st,mode,first){const lines=[];let y=0;
- G.st.d++;if(st>=5)G.st.p5++;if(S.cuts&&S.cuts.length&&isRoll())G.st.cuts+=S.cuts.length;
+ G.st.d++;if(st>=5)G.st.p5++;{const X=G.st;X.ss=(X.ss||0)+st;X.hist=(X.hist||[]).concat(st).slice(-30);X.rc=X.rc||{};X.fish=X.fish||{};X.pl=X.pl||{};X.cat2=X.cat2||{};
+ const R0=S.recipe;if(R0&&R0.n)X.rc[R0.n]=(X.rc[R0.n]||0)+1;X.pl[S.plateStyle]=(X.pl[S.plateStyle]||0)+1;const c0=SUBS[S.sub].cat;if(c0)X.cat2[c0]=(X.cat2[c0]||0)+1;
+ if(isRoll())X.rolls=(X.rolls||0)+1;if(S.kind==='nigiri')X.nig=(X.nig||0)+S.made.length;if(S.kind==='gunkan')X.gun=(X.gun||0)+S.made.length;
+ (S.made||[]).forEach(P=>{if(P.fish)X.fish[P.fish.type]=(X.fish[P.fish.type]||0)+1});(S.items||[]).forEach(i=>{if(FISHY.has(i.type))X.fish[i.type]=(X.fish[i.type]||0)+1});
+ if(S.minKnife!=null&&S.minKnife<60)X.dull=(X.dull||0)+1;if(S.game&&S.game.peek)X.peek=(X.peek||0)+1;
+ if(S.game&&S.game.w&&S.game.w.length){S.game.w.forEach(w=>{if(wishOk(w))X.wok=(X.wok||0)+1;else X.wbad=(X.wbad||0)+1})}}if(S.cuts&&S.cuts.length&&isRoll())G.st.cuts+=S.cuts.length;
  const cat=SUBS[S.sub].cat;if(cat&&!G.st.cats.includes(cat))G.st.cats.push(cat);if(!G.st.subs.includes(S.sub))G.st.subs.push(S.sub);
  if(S.rp&&S.rp.done&&(S.rp.q||0)>=95)G.st.rq=1;
  if(mode==='rec')y+=st*3;else if(mode==='free')y+=st*2;else if(mode==='tut'&&first)y+=25;
@@ -1900,11 +1911,29 @@ function achList(back){back=back||menu;
 }
 
 /* ---------- Spielstand sichern ---------- */
+const SLOTK=['sushiGame','sushiTut','sushiBookImg'];
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+const activeSlot=()=>+(lsGet('sushiSlot')||1);
+function slotData(i){if(i===activeSlot())return{game:lsGet('sushiGame'),tut:lsGet('sushiTut'),img:lsGet('sushiBookImg'),t:Date.now()};try{return JSON.parse(lsGet('sushiSlot'+i)||'null')}catch(e){return null}}
+function slotSummary(d){if(!d||!d.game)return tx(['leer','empty']);let g={};try{g=JSON.parse(d.game)}catch(e){}const lv=Object.values(g.best||{}).filter(v=>v>=3).length;
+ return `${lv}/${LV.length} Level · ${g.tips||0} ¥ · ${Object.keys(g.book||{}).length} ${tx(['im Sammelbuch','in the book'])}`+(d.t?` · ${new Date(d.t).toLocaleDateString(LANG==='en'?'en-GB':'de-DE')}`:'')}
+function switchSlot(i){const a=activeSlot();if(i===a)return;
+ lsSet('sushiSlot'+a,JSON.stringify({game:lsGet('sushiGame'),tut:lsGet('sushiTut'),img:lsGet('sushiBookImg'),t:Date.now()}));
+ let d=null;try{d=JSON.parse(lsGet('sushiSlot'+i)||'null')}catch(e){}
+ lsSet('sushiGame',d&&d.game);lsSet('sushiTut',d&&d.tut);lsSet('sushiBookImg',d&&d.img);lsSet('sushiSlot',String(i));location.reload()}
+function resetAsk(){
+ sheet(`<h2>${tx(['Wirklich alles löschen?','Really delete everything?'])}</h2><p>${tx(['Dein gesamter Fortschritt wird gelöscht und kann nicht wiederhergestellt werden – außer du hast vorher eine Sicherung heruntergeladen.','All your progress will be deleted and cannot be restored – unless you downloaded a backup first.'])}</p>
+ <div class="acts"><button class="bt s" id="no">${tx(['Abbrechen','Cancel'])}</button><button class="bt p danger" id="yes">${tx(['Ja, alles löschen','Yes, delete everything'])}</button></div>`);
+ $('#no').onclick=saveMenu;$('#yes').onclick=()=>{try{['sushiGame','sushiTut','sushiBookImg'].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()}}
 function saveMenu(){
  sheet(`<button class="x" id="cl">←</button><h2>${tx(['Spielstand','Save data'])}</h2>
  <p>${tx(['Dein Fortschritt wird automatisch auf diesem Gerät gespeichert und bleibt bei Updates erhalten. Er geht verloren, wenn du die Browserdaten löschst oder die App deinstallierst – und er wandert nicht automatisch auf andere Geräte.','Your progress is saved automatically on this device and survives updates. It is lost if you clear the browser data or uninstall the app – and it does not move to other devices by itself.'])}</p>
  <p>${tx(['Mit einer Sicherungsdatei kannst du ihn aufheben oder auf ein anderes Gerät mitnehmen.','A backup file lets you keep it safe or take it to another device.'])}</p>
- <div class="acts"><button class="bt p" id="exp">${tx(['Sicherung herunterladen','Download backup'])}</button><button class="bt s" id="imp">${tx(['Sicherung laden','Load backup'])}</button></div><input type="file" id="impf" accept=".json,application/json" hidden>`);
+ <div class="acts"><button class="bt p" id="exp">${tx(['Sicherung herunterladen','Download backup'])}</button><button class="bt s" id="imp">${tx(['Sicherung laden','Load backup'])}</button></div><input type="file" id="impf" accept=".json,application/json" hidden>
+ <p class="chap" style="margin-top:18px">${tx(['Speicherplätze','Save slots'])}</p><div class="achl">${[1,2,3].map(i=>{const d=slotData(i),on=i===activeSlot();return`<div class="ach ${on?'ok':''}"><i>${on?'▶':i}</i><div><b>${tx(['Platz ','Slot '])}${i}${on?tx([' · aktiv',' · active']):''}</b><small>${slotSummary(d)}</small></div>${on?'':`<button class="bt s" data-slot="${i}">${d&&d.game?tx(['Laden','Load']):tx(['Neu starten','New game'])}</button>`}</div>`}).join('')}</div>
+ <p><small>${tx(['Beim Wechseln wird der aktive Platz automatisch gespeichert.','Switching saves the active slot automatically.'])}</small></p>
+ <p class="chap" style="margin-top:18px">${tx(['Neu anfangen','Start over'])}</p><p>${tx(['Löscht im aktiven Speicherplatz Kampagne, Yen, Käufe, Sammelbuch, Glossar, Erfolge und Tutorial-Fortschritt. Die anderen Plätze und die Sprache bleiben.','Deletes campaign, yen, purchases, collection book, glossary, achievements and tutorial progress in the active slot. Other slots and the language stay.'])}</p><div class="acts"><button class="bt s danger" id="rst">${tx(['Spielstand zurücksetzen','Reset progress'])}</button></div>`);
+ $('#rst').onclick=resetAsk;document.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>switchSlot(+b.dataset.slot));
  $('#cl').onclick=menu;
  $('#exp').onclick=()=>{const data={app:'sushi-studio',v:1,date:new Date().toISOString(),game:G,tut:tutDone,lang:LANG,img:IMG};
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='sushi-studio-spielstand.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast(tx(['Sicherung gespeichert','Backup saved']))};
@@ -1954,17 +1983,124 @@ function drawMini(c,now){const m=S.mini;c.fillStyle='rgba(20,12,6,.72)';c.fillRe
 function miniDown(p){const m=S.mini;m.cur=p;if(m.k==='sharp'){m.pts=[p]}else{m.last=Math.atan2(p.y-CY,p.x-W/2)}dirty=true}
 function miniMove(p){const m=S.mini;if(!m.cur)return;m.cur=p;if(m.k==='sharp')m.pts.push(p);
  else{const a=Math.atan2(p.y-CY,p.x-W/2);if(m.last!=null&&Math.hypot(p.x-W/2,p.y-CY)<170){let d=a-m.last;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;m.ang+=d;m.laps=Math.abs(m.ang)/TAU}m.last=a;
-  if(m.laps>=m.need){const gr=GRATERS[COS.grater];if(GS)GS.wsb={n:gr[4],t:performance.now(),q:gr[5]};const gl=glossUnlock(['samegawa']);toast(tx(['Frischer Wasabi für ','Fresh wasabi for '])+gr[4]+tx([' Portionen',' portions']));gl.forEach((t,i)=>setTimeout(()=>toast(t),1600*(i+1)));S.mini.cur=null;setTimeout(endMini,500)}}
+  if(m.laps>=m.need){const gr=GRATERS[COS.grater];G.st.grates=(G.st.grates||0)+1;if(GS)GS.wsb={n:gr[4],t:performance.now(),q:gr[5]};const gl=glossUnlock(['samegawa']);toast(tx(['Frischer Wasabi für ','Fresh wasabi for '])+gr[4]+tx([' Portionen',' portions']));gl.forEach((t,i)=>setTimeout(()=>toast(t),1600*(i+1)));S.mini.cur=null;setTimeout(endMini,500)}}
  dirty=true}
 function miniUp(p){const m=S.mini;if(m.k==='sharp'&&m.pts.length>2){const xs=m.pts.map(q=>q.x),span=Math.max(...xs)-Math.min(...xs);
   if(span<STONE.w*.55)toast(tx(['Über die ganze Länge des Steins ziehen','Draw along the whole length of the stone']));
-  else{const inB=m.pts.filter(q=>q.y>=BAND[0]-4&&q.y<=BAND[1]+4).length/m.pts.length,gain=3+13*inB;G.knife=Math.min(100,G.knife+gain);m.str++;saveG();
+  else{const inB=m.pts.filter(q=>q.y>=BAND[0]-4&&q.y<=BAND[1]+4).length/m.pts.length,gain=3+13*inB;G.knife=Math.min(100,G.knife+gain);m.str++;G.st.strokes=(G.st.strokes||0)+1;saveG();
    toast(inB>.75?tx(['Sauberer Zug','Clean stroke']):inB>.4?tx(['Winkel wackelt','The angle wobbles']):tx(['Falscher Winkel – kaum Wirkung','Wrong angle – little effect']));
    if(G.knife>=100){toast(tx(['Rasiermesserscharf!','Razor sharp!']));setTimeout(endMini,600)}}}
  m.cur=null;m.pts=[];dirty=true}
 function knifeRows(rows,notes){
  if(S.minKnife!=null&&S.minKnife<60){const r=rows.find(x=>x[0]==='Schnitt');if(r){r[1]*=S.minKnife<30?.7:.85}notes.push(tx(['Das Messer war stumpf – die Schnitte reißen. Schleif es öfter!','The knife was dull – the cuts tear. Sharpen it more often!']))}
  if(wsbOn()&&S.wsbUsed){rows.push(['Wasabi',S.staleW?40:GS.wsb.q]);if(S.staleW)notes.push(tx(['Der Wasabi war nicht mehr frisch – nach etwa 15 Minuten ist sein Aroma verflogen. Reib ihn kurz vor dem Servieren.','The wasabi was no longer fresh – after about 15 minutes its aroma is gone. Grate it just before serving.']));else if(GS.wsb.q<100)notes.push(tx(['Mit einer feineren Reibe wird der Wasabi cremiger – schau mal in den Laden.','A finer grater makes the wasabi creamier – have a look in the shop.']))}}
+
+/* ================= Karriere: Mein eigener Laden (Etappe A1) ================= */
+const CAR_LV=LV.findIndex(L=>L.n[0]==='Meisterprüfung');
+const carUnlocked=()=>BST(CAR_LV)>=4;
+G.car=Object.assign({day:0,menu:[],stars:[3,3,3,3,3],served:0,left:0,revenue:0,best:0},G.car||{});
+const SHIFT=360,SEATS=4;
+const CNAMES=['Aiko','Daichi','Emi','Haruto','Hana','Kaito','Mei','Ren','Sora','Yui','Takumi','Nao','Lena','Jonas','Mia','Paul','Sofia','Ben','Clara','Max'];
+const GTYPE=[{n:['Laufkundschaft','Walk-in'],p:240,tip:1},{n:['Büroangestellte','Office worker'],p:150,tip:1.4}];
+const carRep=()=>G.car.stars.length?G.car.stars.reduce((a,b)=>a+b,0)/G.car.stars.length:3;
+const price=r=>10+6*(r.l||1);
+function carCandidates(){const ok=new Set([...(G.made||[]),...Object.keys(G.book||{})]);
+ LV.forEach((L,i)=>{if(BST(i)>=3)L.o.forEach(o=>{if(o.rec&&RECIPES.includes(o.rec))ok.add(bkey(o.rec))})});
+ return RECIPES.filter(r=>ok.has(bkey(r)))}
+function special(r){const D=SUBS[r.s],ph=D.ph,out=[];
+ if(ph.includes('torch')||ph.includes('ntorch'))out.push(tx(['flämmen','sear']));if(ph.includes('fry')||r.fry)out.push(tx(['frittieren','fry'])+(r.panko?' (Panko)':''));
+ if(ph.includes('marinate'))out.push(tx(['marinieren','marinate']));if(ph.includes('grill'))out.push(tx(['grillen','grill']));
+ if(D.band)out.push(tx(['Nori-Band','nori band']));if(r.c)out.push(tx(['Mantel','coating']));if(ph.includes('bake'))out.push(tx(['überbacken','bake']));return out}
+function carWish(r){if(Math.random()>.28)return[];const opts=[];const D=SUBS[r.s];
+ (r.f||[]).forEach(t=>{if((r.f||[]).length>1)opts.push(WS.no(t))});
+ if(r.c==='sesam'||(r.t||[]).includes('sesam'))opts.push(WS.al);
+ if(D.base==='nigiri'||D.base==='gunkan')opts.push(WS.nw);
+ const ty=new Set([...(r.f||[]),...(r.o||[]).map(o=>o.t)]);if([...ty].some(t=>FISHY.has(t))&&D.base!=='gunkan'&&r.f)opts.push(WS.veg);
+ return opts.length?[opts[Math.floor(Math.random()*opts.length)]]:[]}
+/* ---------- Laden-Bildschirm & Karte ---------- */
+function carHome(){if(!carUnlocked()){sheet(`<button class="x" id="cl">←</button><h2>${tx(['Mein eigener Laden','My own shop'])}</h2><p>${tx(['Bestehe zuerst die Meisterprüfung in „Der Weg zum Itamae“.','Pass the master exam in “The way to itamae” first.'])}</p>`);$('#cl').onclick=menu;return}
+ const C=G.car,cand=carCandidates();C.menu=C.menu.filter(k=>cand.some(r=>bkey(r)===k));if(!C.menu.length)C.menu=cand.slice(0,4).map(bkey);
+ sheet(`<button class="x" id="cl">←</button><h2>${tx(['Mein eigener Laden','My own shop'])}</h2>
+ <p>${tx(['Tag','Day'])} ${C.day+1} · ${tx(['Ruf','Reputation'])} ${carRep().toFixed(1)} ★ · ${G.tips} ¥</p>
+ <p class="chap">${tx(['Karte für heute','Today’s menu'])} (${C.menu.length}/6)</p>
+ <div class="shopg">${cand.map(r=>{const on=C.menu.includes(bkey(r));return`<button data-k="${bkey(r)}" class="${on?'on':''}"><b>${r.n}</b><small>${SUBS[r.s].n} · ${price(r)} ¥</small></button>`}).join('')}</div>
+ <div class="acts"><button class="bt p" id="prep">${tx(['Zur Vorbereitung','Go to prep'])}</button></div>`);
+ $('#cl').onclick=menu;
+ document.querySelectorAll('.shopg button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,i=C.menu.indexOf(k);if(i>=0){if(C.menu.length>1)C.menu.splice(i,1)}else if(C.menu.length<6)C.menu.push(k);else toast(tx(['Höchstens 6 Gerichte','6 dishes at most']));saveG();carHome()});
+ $('#prep').onclick=carStart}
+function carStart(){const C=G.car;
+ GS={car:true,lv:CAR_LV,orders:[],guests:[],menu:C.menu.map(k=>RECIPES.find(r=>bkey(r)===k)),pot:{g:0,q:85},cur:null,tipsEarned:0,wsb:{n:0,t:0,q:0},pool:{},open:false,clock:0,next:5,rev:0,tips:0,log:[]};
+ hub()}
+function carMenuBoard(){return`<div class="pot"><b>${tx(['Spickzettel-Tafel','Cheat board'])}</b>${GS.menu.map(r=>{const sp=special(r);return`<div style="margin-top:4px">${r.n}${sp.length?' · <small>'+sp.join(', ')+'</small>':''}</div>`}).join('')}</div>`}
+function carHub(){const pct=Math.min(100,GS.pot.g/9),poolTxt=Object.keys(GS.pool).filter(t=>GS.pool[t]>0).map(t=>ING[t].n+' '+GS.pool[t]).join(' · ');
+ const tools=`<div class="pot"><div><b>${tx(['Reistopf','Rice pot'])}</b> ${GS.pot.g} g · ${tx(['Qualität','quality'])} ${Math.round(GS.pot.q)}</div><div class="bar"><i style="width:${pct}%"></i></div><button class="bt s" id="cook">${tx(['Neuen Topf kochen','Cook a new pot'])}</button></div>
+ <div class="pot"><div><b>${tx(['Messer','Knife'])}</b> ${Math.round(G.knife)} % · <b>Wasabi</b> ${GS.wsb.n} ${tx(['Portionen','portions'])}${GS.wsb.n?' · '+(wsbAge()>WSB_FRESH?tx(['nicht mehr frisch','no longer fresh']):tx(['frisch','fresh'])):''}</div><button class="bt s" id="shp">${tx(['Schleifen','Sharpen'])}</button> <button class="bt s" id="grt">${tx(['Wasabi reiben','Grate wasabi'])}</button></div>
+ <div class="pot"><div><b>${tx(['Vorbereitet','Prepped'])}</b> ${poolTxt||tx(['noch nichts','nothing yet'])}</div><button class="bt s" id="pz">${tx(['Zutaten vorbereiten','Prep ingredients'])}</button></div>`;
+ if(!GS.open){sheet(`<h2>${tx(['Vorbereitung','Prep'])}</h2><p>${tx(['Keine Uhr, keine Gäste. Koch Reis, schleif das Messer, reib Wasabi und bereite Zutaten vor – dann öffne den Laden.','No clock, no guests. Cook rice, sharpen the knife, grate wasabi and prep ingredients – then open the shop.'])}</p>${tools}${carMenuBoard()}
+  <div class="acts"><button class="bt s" id="quit">${tx(['Zurück','Back'])}</button><button class="bt p" id="open">${tx(['Laden öffnen','Open the shop'])}</button></div>`)}
+ else{const left=Math.max(0,SHIFT-GS.clock);
+  sheet(`<h2>${tx(['Service','Service'])} · ⏱ ${fmt(left)}</h2><p>${tx(['Tippe auf einen Bon, um ihn zuzubereiten.','Tap an order to prepare it.'])}</p>
+  <div class="rl" id="bons">${carBons()}</div>${tools}${carMenuBoard()}<div class="acts"><button class="bt s" id="gl">${tx(['Glossar','Glossary'])}</button></div>`);
+  document.querySelectorAll('#bons button[data-g]').forEach(b=>b.onclick=()=>carCook(+b.dataset.g));$('#gl').onclick=()=>glossary(hub,'rec')}
+ $('#cook').onclick=cookPot;$('#shp').onclick=()=>{close();startMini('sharp',hub)};$('#grt').onclick=()=>{close();startMini('grate',hub)};$('#pz').onclick=carPrepStation;
+ if($('#open'))$('#open').onclick=()=>{GS.open=true;GS.next=4;hub()};if($('#quit'))$('#quit').onclick=()=>{GS=null;carHome()}}
+function carBons(){const ws=GS.guests.filter(g=>g.st==='wait');if(!ws.length)return`<p><small>${GS.clock<SHIFT?tx(['Gerade kein Gast – Zeit zum Vorbereiten.','No guests right now – time to prep.']):tx(['Feierabend – gleich kommt die Abrechnung.','Closing time – the summary is coming.'])}</small></p>`;
+ return ws.map(g=>`<button data-g="${g.id}"><b>${g.name}: ${g.rec.n}</b><small>${tx(g.type.n)} · ${price(g.rec)} ¥</small>${g.w.length?`<div class="wl">${g.w.map(w=>`<span class="ch${w.k==='al'?' al':''}">${wishLabel(w)}</span>`).join('')}</div>`:''}<div class="bar"><i class="pat" data-g="${g.id}" style="width:${Math.round(g.pat/g.max*100)}%;background:${g.pat/g.max>.4?'#2f7a3a':g.pat/g.max>.2?'#c98a1a':'#d2412c'}"></i></div></button>`).join('')}
+function carTick(dt){if(!GS||!GS.car||!GS.open||document.hidden)return;const s=dt/1000;GS.clock+=s;
+ if(GS.clock<SHIFT){GS.next-=s;const seated=GS.guests.filter(g=>g.st==='wait'||g.st==='cook').length;
+  if(GS.next<=0&&seated<SEATS){const r=GS.menu[Math.floor(Math.random()*GS.menu.length)],ty=GTYPE[Math.random()<.35?1:0],id=GS.guests.length;
+   GS.guests.push({id,name:CNAMES[(G.car.day*7+id)%CNAMES.length],rec:r,w:carWish(r),type:ty,pat:ty.p,max:ty.p,st:'wait'});GS.next=25+Math.random()*25;toast(tx(['Neuer Gast','New guest']));carRefresh()}
+  else if(GS.next<=0)GS.next=3}
+ GS.guests.forEach(g=>{if(g.st==='wait'){g.pat-=s;if(g.pat<=0){g.st='left';G.car.left++;G.car.stars.push(1);GS.log.push({g,st:0,left:1});toast(g.name+tx([' ist gegangen',' left']));carRefresh()}}});
+ if(GS.clock>=SHIFT&&!GS.guests.some(g=>g.st==='wait'||g.st==='cook')&&!S.mini&&!(S.game&&S.game.car))carEnd();
+ if($('#bons'))GS.guests.forEach(g=>{const e=document.querySelector(`.pat[data-g="${g.id}"]`);if(e){const f=g.pat/g.max;e.style.width=Math.round(f*100)+'%';e.style.background=f>.4?'#2f7a3a':f>.2?'#c98a1a':'#d2412c'}});
+ const h=$('#sheet h2');if(h&&$('#bons')&&!(Math.floor(GS.clock)%1>0)){h.textContent=tx(['Service','Service'])+' · ⏱ '+fmt(Math.max(0,SHIFT-GS.clock))}}
+function carRefresh(){if($('#bons')&&!S.game)hub()}
+function carCook(id){const g=GS.guests[id],o={sub:g.rec.s,rec:g.rec,w:g.w,g:g.name,h:g.rec.f?2:0,done:false};
+ const need=riceNeed(o);if(GS.pot.g<need){toast(tx(['Der Reis reicht nicht – koche einen neuen Topf.','Not enough rice – cook a new pot.']));return}
+ GS.pot.g-=need;g.st='cook';GS.cur=id;GS.orders[id]=o;o.startT=performance.now();close();
+ fresh(o.sub,effRecipe(o));
+ const all=new Set(Object.keys(ING)),tops=new Set(Object.keys(TOP));
+ S.game={car:true,lv:CAR_LV,ord:id,w:o.w,limit:0,t0:o.startT,potQ:GS.pot.q,ing:all,top:tops,name:tx(['Mein Laden','My shop']),h:o.h,peek:false};
+ S.plateStyle=G.plate;S.show=o.rec;if(o.sub!=='reis'){S.phs=S.phs.filter(p=>p!=='rp');S.phase=0}
+ withPrep(true);S.prepped={...GS.pool};setPhase(0);toast(g.name+': '+g.rec.n)}
+function carAbort(){const id=GS.cur,g=GS.guests[id];if(!g)return;g.st='wait';g.pat=Math.max(5,g.pat-g.max/3);g.tipLost=true;toast(g.name+tx([' ist verärgert',' is annoyed']));S.game=null;fresh('chu',null);hub()}
+function carDishDone(rows,notes){const g=GS.guests[GS.cur],o=GS.orders[GS.cur];
+ if(o.w.length){const ok=o.w.filter(wishOk);rows.push(['Gästewunsch',ok.length/o.w.length*100]);o.w.forEach(w=>{if(!wishOk(w))notes.unshift('Gästewunsch nicht beachtet: '+wishLabel(w)+wishWhy(w))})}
+ let tot=rows.reduce((s,r)=>s+clamp(r[1],0,100),0)/rows.length;if(o.w.some(w=>w.k==='al'&&!wishOk(w)))tot-=20;tot=clamp(tot,0,100);const st=clamp(Math.round(tot/20),1,5);
+ Object.keys(S.prepped||{}).forEach(t=>{const used=S.items.filter(i=>i.type===t).length;GS.pool[t]=Math.max(0,(S.prepped[t]||0)-used)});
+ const pr=price(g.rec),tip=g.tipLost?0:Math.round(pr*.5*Math.max(0,(st-2)/3)*(g.pat/g.max)*g.type.tip);
+ g.st='done';GS.rev+=pr;GS.tips+=tip;G.car.served++;G.car.stars.push(st);if(G.car.stars.length>40)G.car.stars.shift();GS.log.push({g,st,pr,tip});
+ const gl=earn(st,'car').concat(glossUnlock(dishKeys()));saveG();
+ sheet(`<div class="stars">${'★'.repeat(st)}${'☆'.repeat(5-st)}</div><h2>${g.name}: ${g.rec.n}</h2><p>${Math.round(tot)} ${tx(['Punkte','points'])} · ${pr} ¥${tip?` + ${tip} ¥ ${tx(['Trinkgeld','tip'])}`:''}</p>${gainHTML(gl)}
+ ${rows.map(([n,v])=>`<div class="row"><span>${n}</span><div class="bar"><i style="width:${Math.round(clamp(v,0,100))}%"></i></div><b>${Math.round(clamp(v,0,100))}</b></div>`).join('')}
+ ${notes.length?'<ul>'+[...new Set(notes)].slice(0,3).map(n=>`<li>${n}</li>`).join('')+'</ul>':''}
+ <div class="acts"><button class="bt p" id="back2">${tx(['Zurück zum Tresen','Back to the counter'])}</button></div>`);
+ $('#back2').onclick=()=>{S.game=null;hub()}}
+function carPrepStation(){close();fresh('chu',null);S.phs=['prep'];S.phase=0;S.game={car:true,carPrep:true,ing:new Set(Object.keys(ING)),top:new Set(),name:tx(['Vorbereitung','Prep'])};withPrep(true);S.prepped={...GS.pool};setPhase(0);toast(tx(['Bereite Zutaten vor, dann „Fertig“.','Prep ingredients, then “Done”.']))}
+function carPrepDone(){if(S.pw&&(S.pw.step>0||S.pw.cnt>0)){toast('Bereite die angefangene Zutat erst fertig vor');return}GS.pool={...S.prepped};S.game=null;fresh('chu',null);hub()}
+function carEnd(){const C=G.car,earned=GS.rev+GS.tips,served=GS.log.filter(x=>!x.left).length,left=GS.log.filter(x=>x.left).length,avg=served?GS.log.filter(x=>!x.left).reduce((s,x)=>s+x.st,0)/served:0;
+ G.tips+=earned;G.earned=(G.earned||0)+earned;C.revenue+=earned;C.best=Math.max(C.best,earned);C.day++;saveG();const log=GS.log;GS=null;
+ sheet(`<h2>${tx(['Abrechnung','Summary'])} · ${tx(['Tag','Day'])} ${C.day}</h2><p>${served} ${tx(['Gäste bedient','guests served'])} · ${left} ${tx(['gegangen','left'])} · Ø ${avg.toFixed(1)} ★</p>
+ <div class="row"><span>${tx(['Umsatz','Revenue'])}</span><b>${earned-log.reduce((s,x)=>s+(x.tip||0),0)} ¥</b></div><div class="row"><span>${tx(['Trinkgeld','Tips'])}</span><b>${log.reduce((s,x)=>s+(x.tip||0),0)} ¥</b></div><div class="row"><span>${tx(['Ruf','Reputation'])}</span><b>${carRep().toFixed(1)} ★</b></div>
+ <ul>${log.map(x=>`<li>${x.g.name}: ${x.g.rec.n} – ${x.left?tx(['gegangen','left']):'★'.repeat(x.st)+(x.tip?` +${x.tip} ¥`:'')}</li>`).join('')}</ul>
+ <div class="acts"><button class="bt s" id="menu2">${tx(['Menü','Menu'])}</button><button class="bt p" id="nextD">${tx(['Nächster Tag','Next day'])}</button></div>`);
+ $('#menu2').onclick=menu;$('#nextD').onclick=carHome}
+
+
+function stats(back){back=back||menu;const X=G.st,C=G.car,top=o=>{const e=Object.entries(o||{}).sort((a,b)=>b[1]-a[1])[0];return e?e:null},hm=t=>{t=Math.round(t||0);const h=Math.floor(t/3600),m=Math.floor(t%3600/60);return h?`${h} h ${m} min`:`${m} min`};
+ const fav=top(X.rc),fish=top(X.fish),pl=top(X.pl),cat=top(X.cat2),pass=LV.filter((L,i)=>BST(i)>=5).length;
+ const sec=(t,rows)=>`<p class="chap">${t}</p>${rows.map(([a,b])=>`<div class="srow"><span>${a}</span><b>${b}</b></div>`).join('')}`;
+ const hist=(X.hist||[]);
+ sheet(`<button class="x" id="cl">←</button><h2>${tx(['Statistik','Statistics'])}</h2>
+ ${sec(tx(['Allgemein','General']),[[tx(['Spielzeit','Play time']),hm(X.time)],[tx(['Fertige Gerichte','Dishes finished']),X.d],[tx(['Durchschnitt','Average']),X.d?((X.ss||0)/X.d).toFixed(1)+' ★':'–'],[tx(['5-Sterne-Gerichte','Five-star dishes']),X.d?Math.round(X.p5/X.d*100)+' %':'–'],[tx(['Yen verdient','Yen earned']),(G.earned||0)+' ¥']])}
+ ${hist.length?`<div class="spark">${hist.map(v=>`<i style="height:${v*20}%" title="${v}"></i>`).join('')}</div><p><small>${tx(['Sterne der letzten 30 Gerichte','Stars of the last 30 dishes'])}</small></p>`:''}
+ ${sec(tx(['Handwerk','Craft']),[[tx(['Rollen gerollt','Rolls rolled']),X.rolls||0],[tx(['Schnitte','Cuts']),X.cuts||0],[tx(['Nigiri geformt','Nigiri shaped']),X.nig||0],[tx(['Gunkan gewickelt','Gunkan wrapped']),X.gun||0],[tx(['Reistöpfe gekocht','Pots of rice cooked']),X.pots||0],[tx(['Beste Reisqualität','Best rice quality']),Math.round(X.rqb||0)],[tx(['Zutaten vorbereitet','Ingredients prepped']),X.preps||0]])}
+ ${sec(tx(['Werkzeug','Tools']),[[tx(['Schleifzüge','Sharpening strokes']),X.strokes||0],[tx(['Wasabi gerieben','Wasabi grated']),X.grates||0],[tx(['Mit stumpfem Messer','With a dull knife']),X.dull||0]])}
+ ${sec(tx(['Vorlieben','Favourites']),[[tx(['Meistgemachtes Gericht','Most made dish']),fav?`${fav[0]} (${fav[1]}×)`:'–'],[tx(['Lieblingsfisch','Favourite fish']),fish?`${(ING[fish[0]]&&ING[fish[0]].n)||NIG[fish[0]]||fish[0]} (${fish[1]}×)`:'–'],[tx(['Meistgenutzter Teller','Most used plate']),pl?PLATES[+pl[0]][0]:'–'],[tx(['Häufigste Kategorie','Top category']),cat?(CATS.find(c=>c.k===cat[0])||{n:'–'}).n:'–']])}
+ ${sec(tx(['Kampagne','Campaign']),[[tx(['Level mit 5 Sternen','Levels with 5 stars']),pass+'/'+LV.length],[tx(['Spickzettel benutzt','Cheat sheets used']),X.peek||0],[tx(['Gästewünsche erfüllt','Wishes met']),X.wok||0],[tx(['Gästewünsche verfehlt','Wishes missed']),X.wbad||0]])}
+ ${carUnlocked()?sec(tx(['Mein Laden','My shop']),[[tx(['Schichten','Shifts']),C.day],[tx(['Gäste bedient','Guests served']),C.served],[tx(['Gäste gegangen','Guests who left']),C.left],[tx(['Umsatz gesamt','Total takings']),C.revenue+' ¥'],[tx(['Beste Schicht','Best shift']),C.best+' ¥'],[tx(['Ruf','Reputation']),carRep().toFixed(1)+' ★']]):''}`);
+ $('#cl').onclick=back}
 
 /* ================= Tutorial ================= */
 const LESSONS=[
@@ -2062,10 +2198,10 @@ const THUMB={};
 })();
 function menu(){
  sheet(`<div class="lang"><button data-l="de" class="${LANG==='de'?'on':''}">Deutsch</button><button data-l="en" class="${LANG==='en'?'on':''}">English</button></div><div class="hero" style="background-image:url(${heroSrc})"></div><h2>Sushi Studio</h2><p>Reis formen, belegen, rollen, schneiden, anrichten – alles mit eigenen Händen.</p>
- <div class="big"><button id="mTut" class="tut"><b>Tutorial</b><span>Schritt für Schritt lernen – drei kurze Lektionen.</span></button><button id="mGame" class="tut"><b>Der Weg zum Itamae</b><span>Spielmodus: vom Lehrling zum Meister – 50 Level in 7 Kapiteln.</span></button><button id="mFree"><b>Freies Spiel</b><span>Ohne Vorgaben – du entscheidest alles selbst.</span></button><button id="mRec"><b>Rezepte</b><span>${RECIPES.length} Rezepte – mit Bewertung.</span></button></div>
- <div class="m2"><button id="mShop"><b>${tx(['Laden','Shop'])}</b><span>${G.tips} ¥</span></button><button id="mBook"><b>${tx(['Sammelbuch','Collection'])}</b><span>${Object.keys(G.book).length}/${RECIPES.length}</span></button><button id="mAch"><b>${tx(['Erfolge','Achievements'])}</b><span>${G.ach.length}/${ACH.length}</span></button><button id="mGl"><b>${tx(['Glossar','Glossary'])}</b><span>${G.gloss.length+(G.made||[]).length}/${GLOSS.length+RECIPES.length}</span></button></div><button class="sv" id="mSave">${tx(['Spielstand sichern','Back up progress'])}</button>`);
+ <div class="big"><button id="mTut" class="tut"><b>Tutorial</b><span>Schritt für Schritt lernen – drei kurze Lektionen.</span></button><button id="mGame" class="tut"><b>Der Weg zum Itamae</b><span>Spielmodus: vom Lehrling zum Meister – 50 Level in 7 Kapiteln.</span></button><button id="mCar" class="tut"><b>${tx(['Mein eigener Laden','My own shop'])}</b><span>${carUnlocked()?tx(['Endlos: Schichten, Gäste, Abrechnung – ohne Anleitung.','Endless: shifts, guests, takings – no guidance.']):tx(['Wird mit der Meisterprüfung freigeschaltet.','Unlocks with the master exam.'])}</span></button><button id="mFree"><b>Freies Spiel</b><span>Ohne Vorgaben – du entscheidest alles selbst.</span></button><button id="mRec"><b>Rezepte</b><span>${RECIPES.length} Rezepte – mit Bewertung.</span></button></div>
+ <div class="m2"><button id="mShop"><b>${tx(['Laden','Shop'])}</b><span>${G.tips} ¥</span></button><button id="mBook"><b>${tx(['Sammelbuch','Collection'])}</b><span>${Object.keys(G.book).length}/${RECIPES.length}</span></button><button id="mAch"><b>${tx(['Erfolge','Achievements'])}</b><span>${G.ach.length}/${ACH.length}</span></button><button id="mGl"><b>${tx(['Glossar','Glossary'])}</b><span>${G.gloss.length+(G.made||[]).length}/${GLOSS.length+RECIPES.length}</span></button></div><button class="sv" id="mStat">${tx(['Statistik','Statistics'])}</button><button class="sv" id="mSave">${tx(['Spielstände & Sicherung','Save slots & backup'])}</button>`);
  document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
- $('#mTut').onclick=lessonMenu;$('#mGame').onclick=gameMap;$('#mFree').onclick=()=>pickCat('free');$('#mRec').onclick=()=>pickCat('rec');$('#mShop').onclick=()=>shop(menu);$('#mBook').onclick=()=>book(menu);$('#mAch').onclick=()=>achList(menu);$('#mGl').onclick=()=>glossary(menu);$('#mSave').onclick=saveMenu;
+ $('#mTut').onclick=lessonMenu;$('#mStat').onclick=()=>stats(menu);$('#mCar').onclick=carHome;$('#mGame').onclick=gameMap;$('#mFree').onclick=()=>pickCat('free');$('#mRec').onclick=()=>pickCat('rec');$('#mShop').onclick=()=>shop(menu);$('#mBook').onclick=()=>book(menu);$('#mAch').onclick=()=>achList(menu);$('#mGl').onclick=()=>glossary(menu);$('#mSave').onclick=saveMenu;
 }
 function pickCat(mode){
  sheet(`<button class="x" id="cl">←</button><h2>${mode==='free'?'Freies Spiel':'Rezepte'}</h2><p>Was möchtest du zubereiten?</p><div class="types">${CATS.map(t=>`<button data-k="${t.k}"><img src="${THUMB[t.t]}" alt=""><b>${t.n}</b><span>${t.d}${mode==='rec'?' · '+RECIPES.filter(r=>SUBS[r.s].cat===t.k).length+' Rezepte':''}</span></button>`).join('')}</div>`);
@@ -2091,7 +2227,7 @@ function resize(){const r=$('#stage').getBoundingClientRect();DPR=Math.min(devic
 const ro=new ResizeObserver(resize);ro.observe($('#stage'));
 let lastT=0,tmrT=0;
 function updTimer(){const e=$('#tmr');if(!e||!S.game||!S.game.limit)return;const left=S.game.limit-(performance.now()-S.game.t0)/1000;e.textContent='⏱ '+(left>0?fmt(left):'0:00');e.classList.toggle('late',left<=0)}
-function tick(t){const dt=Math.min(50,t-(lastT||t));lastT=t;const k=K(),P=S.cur;
+function tick(t){const dt=Math.min(50,t-(lastT||t));lastT=t;const k=K(),P=S.cur;carTick(dt);if(!document.hidden){G.st.time=(G.st.time||0)+dt/1000;if((G.st.time|0)%30===0&&(G.st.time-dt/1000|0)%30!==0)saveG()}
  if(isRoll()){
   if(S.roll.auto&&!S.roll.done){S.roll.p=Math.min(1,S.roll.p+.014);if(S.roll.p>=1)finishRoll();updateMeter();dirty=true}
   if(S.roll.anim){const q=Math.min(1,(t-S.roll.anim.t0)/500),e=1-(1-q)**3;S.roll.cy=S.roll.anim.from+(S.roll.anim.to-S.roll.anim.from)*e;if(q>=1)S.roll.anim=null;dirty=true}
