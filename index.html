@@ -1570,7 +1570,7 @@ function chapterSets(ch){const ing=new Set(['gurke','avocado','karotte','sesam',
 let GS=null;
 function gameMap(){
  const rk=rank();
- sheet(`<button class="x" id="cl">←</button><h2>Der Weg zum Itamae</h2><p>Rang: <b>${rk}</b> · <b>${G.tips} ¥</b></p><div class="acts" style="margin:8px 0 4px"><button class="bt s" id="shop">${tx(['Laden','Shop'])}</button><button class="bt s" id="bookB">${tx(['Sammelbuch','Collection book'])}</button><button class="bt s" id="glB">${tx(['Glossar','Glossary'])}</button></div>
+ sheet(`<button class="x" id="cl">←</button><h2>Der Weg zum Itamae</h2><p>Rang: <b>${rk}</b> · <b>${G.tips} ¥</b></p><div class="acts" style="margin:8px 0 4px"><button class="bt s" id="shop">${tx(['Shop','Shop'])}</button><button class="bt s" id="bookB">${tx(['Sammelbuch','Collection book'])}</button><button class="bt s" id="glB">${tx(['Glossar','Glossary'])}</button></div>
  ${CHN.map((c,ci)=>`<p class="chap">Kapitel ${ci+1}: ${tx(c)}</p><div class="rl">${LV.map((L,i)=>L.ch!==ci?'':`<button data-l="${i}" ${unlocked(i)?'':'disabled'}><b>${i+1}. ${tx(L.n)}</b><small>${{learn:'Lern-Level',service:'Service',exam:'Prüfung'}[L.ty]} · ${unlocked(i)?('★'.repeat(BST(i)||0)+'☆'.repeat(5-(BST(i)||0))):'🔒'}</small></button>`).join('')}</div>`).join('')}`);
  $('#cl').onclick=menu;$('#shop').onclick=()=>shop(gameMap);$('#bookB').onclick=()=>book(gameMap);$('#glB').onclick=()=>glossary(gameMap);
  document.querySelectorAll('.rl button[data-l]').forEach(b=>b.onclick=()=>levelIntro(+b.dataset.l));
@@ -1588,7 +1588,7 @@ const helpTag=h=>h===2?`<span class="ch mem">${tx(['🧠 aus dem Kopf','🧠 fro
 function startLevel(i){const L=LV[i];
  GS={lv:i,orders:L.o.map((o,j)=>({...o,h:helpOf(i,o),g:GUESTS[(i*3+j)%GUESTS.length],done:false,score:null,tip:0,startT:0,rows:null})),pot:{g:L.ty==='learn'?9999:L.ch===0?900:400,q:85},cur:null,tipsEarned:0,wsb:i>=WSB_LV?{n:0,t:0,q:0}:null};
  if(L.knife)G.knife=L.knife;
- if(L.ty==='learn'){startDish(0)}else hub();
+ if(L.ty==='learn'){markSafe();startDish(0)}else hub();
 }
 function hub(){if(GS&&GS.car)return carHub();const L=LV[GS.lv],done=GS.orders.filter(o=>o.done).length,pct=Math.min(100,GS.pot.g/9);
  sheet(`<h2>${tx(L.n)}</h2><p>${{service:'Service',exam:'Prüfung'}[L.ty]} · ${done}/${GS.orders.length} serviert</p>
@@ -1596,13 +1596,13 @@ function hub(){if(GS&&GS.car)return carHub();const L=LV[GS.lv],done=GS.orders.fi
  <div class="pot"><div><b>${tx(['Messer','Knife'])}</b> ${tx(['Schärfe','Sharpness'])} ${Math.round(G.knife)} %</div><button class="bt s" id="shp">${tx(['Schleifen','Sharpen'])}</button>${GS.wsb?`<div style="margin-top:8px"><b>Wasabi</b> ${GS.wsb.n} ${tx(['Portionen','portions'])}${GS.wsb.n?' · '+(wsbAge()>WSB_FRESH?tx(['nicht mehr frisch','no longer fresh']):tx(['frisch','fresh'])):''}</div><button class="bt s" id="grt">${tx(['Wasabi reiben','Grate wasabi'])}</button>`:''}</div>
  <div class="rl">${GS.orders.map((o,j)=>`<button data-o="${j}" ${o.done?'disabled':''}><b>${o.g}: ${o.rec.n}</b><small>${SUBS[o.sub].n} · ${riceNeed(o)} g Reis · ⏱ ${fmt(timeLimit(o))}</small>${o.h?`<div class="wl">${helpTag(o.h)}</div>`:''}${o.w.length?`<div class="wl">${o.w.map(w=>`<span class="ch${w.k==='al'?' al':''}">${wishLabel(w)}</span>`).join('')}</div>`:''}${o.done?`<small class="done-mark">✓ ${'★'.repeat(o.stars)} · +${o.tip} ¥</small>`:''}</button>`).join('')}</div>
  <div class="acts"><button class="bt s" id="quit">Level abbrechen</button></div>`);
- $('#shp').onclick=()=>{close();startMini('sharp',hub)};if($('#grt'))$('#grt').onclick=()=>{close();startMini('grate',hub)};$('#cook').onclick=cookPot;$('#quit').onclick=()=>{GS=null;gameMap()};
- document.querySelectorAll('.rl button[data-o]').forEach(b=>b.onclick=()=>startDish(+b.dataset.o));
+ $('#shp').onclick=()=>{close();startMini('sharp',hub)};if($('#grt'))$('#grt').onclick=()=>{close();startMini('grate',hub)};$('#cook').onclick=cookPot;$('#quit').onclick=()=>{GS=null;saveRun();gameMap()};
+ document.querySelectorAll('.rl button[data-o]').forEach(b=>b.onclick=()=>startDish(+b.dataset.o));markSafe();
 }
-function cookPot(){close();fresh('reis',RICE);S.game={pot:true,name:'Reis kochen'};updateUI()}
+function cookPot(){unsafe();close();fresh('reis',RICE);S.game={pot:true,name:'Reis kochen'};updateUI()}
 function startDish(j){const L=LV[GS.lv],o=GS.orders[j],need=riceNeed(o);
  if(L.ty!=='learn'&&GS.pot.g<need){toast('Der Reis geht aus – koche einen neuen Topf.');hub();return}
- GS.pot.g-=need;GS.cur=j;o.startT=performance.now();close();
+ GS.pot.g-=need;GS.cur=j;o.startT=performance.now();unsafe();close();
  fresh(o.sub,effRecipe(o));
  const sets=chapterSets(L.ch);S.game={lv:GS.lv,ord:j,w:o.w,limit:L.ty==='learn'?0:timeLimit(o),t0:o.startT,potQ:L.ty==='learn'?null:GS.pot.q,ing:sets.ing,top:sets.top,name:tx(L.n),h:o.h||0,peek:false};
  S.plateStyle=G.plate;S.show=o.w.length||o.h?o.rec:null;
@@ -1621,7 +1621,7 @@ function gameDishDone(rows,notes,name){
  if(S.game.peek){tot*=.85;notes.unshift(tx(['Spickzettel benutzt (−15 %)','Cheat sheet used (−15 %)']))}
  o.done=true;o.score=tot;o.stars=clamp(Math.round(tot/20),0,5);o.rows=rows;o.notes=notes;
  const gl=earn(o.stars,'game').concat(glossUnlock(dishKeys()));GS.lastGain=gl;
- if(GS.orders.every(x=>x.done))return finishLevel(rows,notes);
+ if(GS.orders.every(x=>x.done)){lsSet(RUNK,null);RUNSAFE=false;return finishLevel(rows,notes)}markSafe();
  sheet(`<div class="stars">${'★'.repeat(o.stars)}${'☆'.repeat(5-o.stars)}</div><h2>${o.g}: ${o.rec.n}</h2><p>${Math.round(tot)} Punkte${o.tip?` · Trinkgeld +${o.tip} ¥`:' · kein Trinkgeld (Zeit abgelaufen)'}</p>${gainHTML(gl)}
  ${rows.map(([n,v])=>`<div class="row"><span>${n}</span><div class="bar"><i style="width:${Math.round(clamp(v,0,100))}%"></i></div><b>${Math.round(clamp(v,0,100))}</b></div>`).join('')}
  ${notes.length?'<ul>'+[...new Set(notes)].slice(0,4).map(n=>`<li>${n}</li>`).join('')+'</ul>':''}
@@ -1895,7 +1895,7 @@ const SHOPT={plate:['Teller','Plates'],table:['Tisch','Table'],mat:['Matte','Mat
 const LISTS={table:TABLES,mat:MATS,board:BOARDS,grater:GRATERS};
 function shop(back,tab){tab=tab||'plate';back=back||menu;
  const items=tab==='plate'?PLATES.map((p,i)=>({n:p[0],y:p[1],own:G.plates.includes(i),on:G.plate===i,img:pvPlate(i)})):LISTS[tab].map((t,i)=>({n:tx([t[0],t[1]]),y:t[2],own:G.own[tab].includes(i),on:COS[tab]===i,img:pvCos(tab,i)}));
- sheet(`<button class="x" id="cl">←</button><h2>${tx(['Laden','Shop'])}</h2><p class="wallet">${G.tips} ¥ · ${tx(['verdient in allen Modi','earned in every mode'])}</p>
+ sheet(`<button class="x" id="cl">←</button><h2>${tx(['Shop','Shop'])}</h2><p class="wallet">${G.tips} ¥ · ${tx(['verdient in allen Modi','earned in every mode'])}</p>
  <div class="tabs">${Object.keys(SHOPT).map(k=>`<button data-t="${k}" class="${k===tab?'on':''}">${tx(SHOPT[k])}</button>`).join('')}</div>
  <div class="shopg">${items.map((it,i)=>`<button data-i="${i}" class="${it.on?'on':''}" ${!it.own&&G.tips<it.y?'disabled':''}><img src="${it.img}" alt=""><b>${it.n}</b><small>${it.own?(it.on?tx(['Ausgewählt','Selected']):tx(['Auswählen','Select'])):it.y+' ¥ · '+tx(['Kaufen','Buy'])}</small></button>`).join('')}</div>`);
  $('#cl').onclick=back;
@@ -1944,7 +1944,7 @@ function switchSlot(i){const a=activeSlot();if(i===a)return;
 function resetAsk(){
  sheet(`<h2>${tx(['Wirklich alles löschen?','Really delete everything?'])}</h2><p>${tx(['Dein gesamter Fortschritt wird gelöscht und kann nicht wiederhergestellt werden – außer du hast vorher eine Sicherung heruntergeladen.','All your progress will be deleted and cannot be restored – unless you downloaded a backup first.'])}</p>
  <div class="acts"><button class="bt s" id="no">${tx(['Abbrechen','Cancel'])}</button><button class="bt p danger" id="yes">${tx(['Ja, alles löschen','Yes, delete everything'])}</button></div>`);
- $('#no').onclick=saveMenu;$('#yes').onclick=()=>{try{['sushiGame','sushiTut','sushiBookImg'].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()}}
+ $('#no').onclick=saveMenu;$('#yes').onclick=()=>{try{['sushiGame','sushiTut','sushiBookImg','sushiRun'].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()}}
 function saveMenu(){
  sheet(`<button class="x" id="cl">←</button><h2>${tx(['Spielstand','Save data'])}</h2>
  <p>${tx(['Dein Fortschritt wird automatisch auf diesem Gerät gespeichert und bleibt bei Updates erhalten. Er geht verloren, wenn du die Browserdaten löschst oder die App deinstallierst – und er wandert nicht automatisch auf andere Geräte.','Your progress is saved automatically on this device and survives updates. It is lost if you clear the browser data or uninstall the app – and it does not move to other devices by itself.'])}</p>
@@ -1973,7 +1973,7 @@ const wsbAge=()=>GS&&GS.wsb&&GS.wsb.t?(performance.now()-GS.wsb.t)/1000/(GS.car&
 const WSB_FRESH=180;
 function useWasabi(){if(!wsbOn())return true;if(GS.wsb.n<=0){toast(tx(['Kein Wasabi mehr – reib frischen','No wasabi left – grate some fresh']));startMini('grate');return false}
  GS.wsb.n--;S.wsbUsed=true;if(wsbAge()>WSB_FRESH){S.staleW=true;toast(tx(['Dieser Wasabi ist nicht mehr frisch','This wasabi is no longer fresh']))}return true}
-function startMini(k,done){S.mini=k==='sharp'?{k,str:0,pts:[],done}:{k,ang:0,last:null,laps:0,need:GRATERS[COS.grater][3],done};drag=null;
+function startMini(k,done){unsafe();S.mini=k==='sharp'?{k,str:0,pts:[],done}:{k,ang:0,last:null,laps:0,need:GRATERS[COS.grater][3],done};drag=null;
  if(k==='grate'&&!G.seenGrate){G.seenGrate=1;saveG()}renderTools();updateUI();dirty=true}
 function endMini(){const m=S.mini;S.mini=null;renderTools();updateUI();dirty=true;if(m&&m.done)m.done()}
 const STONE={x:110,y:330,w:500,h:70};
@@ -2064,7 +2064,10 @@ function needDev(r){const D=SUBS[r.s],ph=D.ph,out=[];if(D.fry||r.fry||ph.include
  if(rKeys(r).some(t=>PREM[t]&&t!=='trueffelmayo'))out.push('cool');return out}
 const premCost=r=>rKeys(r).reduce((s,t)=>s+(PREM[t]||0),0);
 function carUpgrades(){sheet(`<button class="x" id="cl">←</button><h2>${tx(['Ausbau','Upgrades'])}</h2><p>${G.tips} ¥${G.car.debt?` · <span style="color:#d2412c">${tx(['Offene Miete','Rent owed'])} ${G.car.debt} ¥</span>`:''}</p>
- <div class="achl">${UPS.map(u=>{const own=hasUp(u.k),sl=(u.lv||0)>lvl(),lock=sl||(u.req&&!hasUp(u.req));return`<div class="ach ${own?'ok':''}"><i>${own?'✓':sl?'🔒':u.dev?'⚙':'＋'}</i><div><b>${tx(u.n)}</b><small>${tx(u.d)}${sl&&!own?` · <b>${tx(['ab Stufe','from level'])} ${u.lv+1} – ${stgName(u.lv)}</b>`:''}</small></div>${own?'':`<button class="bt s" data-u="${u.k}" ${G.tips<u.y||lock?'disabled':''}>${u.y} ¥</button>`}</div>`}).join('')}</div>`);
+ <div class="achl">${UPS.map(u=>{const own=hasUp(u.k),sl=(u.lv||0)>lvl(),lock=sl||(u.req&&!hasUp(u.req));return`<div class="ach ${own?'ok':''}"><i>${own?'✓':sl?'🔒':u.dev?'⚙':'＋'}</i><div><b>${tx(u.n)}</b><small>${tx(u.d)}${sl&&!own?` · <b>${tx(['ab Stufe','from level'])} ${u.lv+1} – ${stgName(u.lv)}</b>`:''}</small></div>${own?'':`<button class="bt s" data-u="${u.k}" ${G.tips<u.y||lock?'disabled':''}>${u.y} ¥</button>`}</div>`}).join('')}</div>
+ <p class="chap">${tx(['Wasabi-Reibe','Wasabi grater'])}</p><div class="achl">${GRATERS.map((g,i)=>{const own=G.own.grater.includes(i),on=COS.grater===i;return`<div class="ach ${own?'ok':''}"><i>${on?'✓':own?'○':'＋'}</i><div><b>${tx([g[0],g[1]])}</b><small>${g[3]} ${tx(['Kreise','circles'])} · ${g[4]} ${tx(['Portionen','portions'])} · ${tx(['Qualität','quality'])} ${g[5]}</small></div>${on?'':own?`<button class="bt s" data-gs="${i}">${tx(['Benutzen','Use'])}</button>`:`<button class="bt s" data-gb="${i}" ${G.tips<g[2]?'disabled':''}>${g[2]} ¥</button>`}</div>`}).join('')}</div>
+ <div class="acts"><button class="bt s" id="toShop">🛍 ${tx(['Shop: Teller, Tisch, Matte, Brett','Shop: plates, table, mat, board'])}</button></div>`);
+ document.querySelectorAll('[data-gb],[data-gs]').forEach(b=>b.onclick=()=>{const i=+(b.dataset.gb||b.dataset.gs);if(b.dataset.gb!=null){const g=GRATERS[i];if(G.tips<g[2])return;G.tips-=g[2];G.own.grater.push(i);toast(tx(['Gekauft: ','Bought: '])+tx([g[0],g[1]]))}COS.grater=i;G.cos.grater=i;checkAch();saveG();carUpgrades()});$('#toShop').onclick=()=>shop(carUpgrades);
  $('#cl').onclick=carHome;document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const u=UPS.find(x=>x.k===b.dataset.u);if(G.tips<u.y)return;G.tips-=u.y;G.car.up[u.k]=1;saveG();toast(tx(['Gekauft: ','Bought: '])+tx(u.n));carUpgrades()})}
 
 /* ---------- Etappe B2: Personal ---------- */
@@ -2338,7 +2341,7 @@ function surChoose(id){const g=GS.guests[id],st=fillStock();
  <p><small>${tx(['Im Lager','In stock'])}: ${st.map(t=>invName(t)+' '+invQty(t)).join(' · ')}</small></p>
  <p class="chap">${tx(['Welche Art?','Which kind?'])}</p><div class="shopg">${surSubs().map(k=>`<button data-sb="${k}" ${GS.pot.g<RNEED[k]?`disabled data-why="${tx(['Dafür reicht der Reis nicht.','Not enough rice for that.'])}"`:''}><b>${SUBS[k].n}</b><small>${SUBS[k].d||''}</small></button>`).join('')}</div>`);
  $('#cl').onclick=hub;document.querySelectorAll('[data-sb]').forEach(b=>b.onclick=()=>surCook(id,b.dataset.sb))}
-function surCook(id,sub){const g=GS.guests[id],o={sub,rec:null,w:[],g:g.name,h:0,done:false,sur:true};GS.pot.g-=RNEED[sub];g.st='cook';GS.cur=id;GS.orders[id]=o;o.startT=performance.now();close();
+function surCook(id,sub){unsafe();const g=GS.guests[id],o={sub,rec:null,w:[],g:g.name,h:0,done:false,sur:true};GS.pot.g-=RNEED[sub];g.st='cook';GS.cur=id;GS.orders[id]=o;o.startT=performance.now();close();
  fresh(sub,null);S.game={car:true,sur:true,lv:CAR_LV,ord:id,w:[],limit:0,t0:o.startT,potQ:GS.pot.q,ing:new Set(Object.keys(ING).filter(t=>invQty(t)>0)),top:new Set(Object.keys(TOP).filter(t=>invQty(t)>0)),name:tx(['Kreation','Creation']),h:0,peek:false};
  S.plateStyle=G.plate;S.show=null;S.phs=S.phs.filter(p=>p!=='rp');S.phase=0;S.prepOn=false;S.prepped={};S.prepQ=[];S.carPQ=false;setPhase(0);toast(g.name+': '+tx(['Überrasch mich!','Surprise me!']))}
 function surDone(rows,notes){const g=GS.guests[GS.cur],u=usedTypes(),H=harmony(u),cons=g.cons||[],okN=cons.filter(c=>surOk(c,u)).length;
@@ -2348,8 +2351,8 @@ function surDone(rows,notes){const g=GS.guests[GS.cur],u=usedTypes(),H=harmony(u
  let tot=rows.reduce((s,r)=>s+clamp(r[1],0,100),0)/rows.length;if(cons.some(c=>c.k==='al'&&!surOk(c,u)))tot-=20;tot=clamp(tot-Math.max(0,carRep()-3)*3,0,100);const st=clamp(Math.round(tot/20),1,5);
  const cre={s:S.sub,n:tx(['Kreation','Creation']),f:H.fills,t:H.tops.length?H.tops:undefined,c:S.coat||undefined,l:clamp(Math.round((H.fills.length+H.tops.length)/2),1,4),d:'',cre:true};
  const prem=[...u].reduce((a,t)=>a+(PREM[t]||0),0),pr=price(cre)+prem,tip=g.tipLost?0:Math.round(pr*.5*Math.max(0,(st-2)/3)*(g.pat/g.max)*g.type.tip*stageTip());
- g.rec=cre;g.st='done';GS.rev+=pr;GS.tips+=tip;G.car.served++;pushStars(st,1);if(st>=3)G.car.happy++;G.car.surN=(G.car.surN||0)+1;GS.log.push({g,st,pr,tip});
- const img=st>=4?snapPlate():null,gl=earn(st,'car').concat(glossUnlock(dishKeys()));saveG();
+ g.rec=cre;g.st='done';RUNSAFE=true;GS.rev+=pr;GS.tips+=tip;G.car.served++;pushStars(st,1);if(st>=3)G.car.happy++;G.car.surN=(G.car.surN||0)+1;GS.log.push({g,st,pr,tip});
+ const img=st>=4?snapPlate():null,gl=earn(st,'car').concat(glossUnlock(dishKeys()));saveG();saveRun();
  const dup=G.car.cre.find(c=>c.s===cre.s&&JSON.stringify([...c.f].sort())===JSON.stringify([...cre.f].sort())&&JSON.stringify([...(c.t||[])].sort())===JSON.stringify([...(cre.t||[])].sort()));
  sheet(`<div class="stars">${'★'.repeat(st)}${'☆'.repeat(5-st)}</div><h2>${g.name}: ${tx(['deine Kreation','your creation'])}</h2><p><i>${tx(['„','“'])}${H.com[0]||(st>=4?tx(['Genau so etwas wollte ich!','Exactly what I wanted!']):tx(['Interessant.','Interesting.']))}${tx(['“','”'])}</i></p><p><small>${SUBS[cre.s].n}: ${[...cre.f,...(cre.t||[]),...(cre.c?[cre.c]:[])].map(invName).join(', ')||'–'}</small></p><p>${Math.round(tot)} ${tx(['Punkte','points'])} · ${pr} ¥${tip?` + ${tip} ¥ ${tx(['Trinkgeld','tip'])}`:''}</p>${gainHTML(gl)}
  ${rows.map(([n,v])=>`<div class="row"><span>${n}</span><div class="bar"><i style="width:${Math.round(clamp(v,0,100))}%"></i></div><b>${Math.round(clamp(v,0,100))}</b></div>`).join('')}
@@ -2404,30 +2407,30 @@ function carHub(){if(S.game&&!S.game.car)S.game=null;if(S.game&&S.game.car&&!S.m
  document.querySelectorAll('[data-pz]').forEach(b=>b.onclick=()=>carPrepStation(b.dataset.pz));
  if($('#msel'))$('#msel').onclick=()=>{if(invPend().length)return;carMenuSel()};
  if($('#open'))$('#open').onclick=()=>{GS.open=true;GS.next=4;hub()};
- if($('#quit'))$('#quit').onclick=()=>{if(!emp&&GS.buy){notice(tx(['Der Einkauf ist schon bezahlt – die Ware bleibt im Lager.','The shopping is already paid for – the goods stay in stock.']))}GS=null;carHome()}}
+ if($('#quit'))$('#quit').onclick=()=>{if(!emp&&GS.buy){notice(tx(['Der Einkauf ist schon bezahlt – die Ware bleibt im Lager.','The shopping is already paid for – the goods stay in stock.']))}GS=null;saveRun();carHome()};markSafe()}
 function carCook(id){const g0=GS.guests[id];if(g0.sur){if(!surPossible()){notice(tx(['Für eine Kreation fehlt dir Nori, Gari, Soja oder genug Zutaten im Lager.','For a creation you’re missing nori, gari, soy or enough ingredients in stock.']));return}surChoose(id);return}if(g0.oma&&!g0.chosen){omaChoose(id);return}if(!hasStock(g0.rec)){notice(tx(['Ausverkauft – dafür reicht dein Lager nicht mehr: ','Sold out – your stock no longer covers this: '])+missingFor(g0.rec).join(', '));return}if(powerDown(g0.rec)){notice(tx(['Stromausfall – Fritteuse und Ofen gehen erst in der zweiten Hälfte der Schicht wieder.','Power cut – the fryer and oven only work again in the second half of the shift.']));return}
  const g=GS.guests[id],lrn=!GS.emp&&g.rec.f&&!g.alias&&learnN(g.rec)<3,o={sub:g.rec.s,rec:g.rec,w:g.w,g:g.name,h:g.rec.f?(GS.emp?1:lrn?0:2):0,done:false};
  const need=riceNeed(o);if(GS.pot.g<need){notice(GS.riceT!=null?tx(['Der Reis reicht nicht – der neue Topf ist in ','Not enough rice – the new pot is ready in '])+Math.ceil(GS.riceT)+' s'+tx([' fertig.','.']):tx(['Der Reis reicht nicht – koche einen neuen Topf.','Not enough rice – cook a new pot.']));return}
- GS.pot.g-=need;const used=useStock(g.rec);g.st='cook';GS.cur=id;GS.orders[id]=o;o.startT=performance.now();close();
+ unsafe();GS.pot.g-=need;const used=useStock(g.rec);g.st='cook';GS.cur=id;GS.orders[id]=o;o.startT=performance.now();close();
  fresh(o.sub,effRecipe(o));
  const all=new Set(Object.keys(ING)),tops=new Set(Object.keys(TOP));
  S.game={car:true,lv:CAR_LV,ord:id,w:o.w,limit:0,t0:o.startT,potQ:GS.pot.q,ing:all,top:tops,name:GS.emp?tx(BOSS):tx(['Mein Laden','My shop']),h:o.h,peek:false,alias:g.alias,learn:lrn?learnN(g.rec)+1:0,preS:GS.emp?null:used.pq};
  S.plateStyle=G.plate;S.show=o.rec;if(o.sub!=='reis'){S.phs=S.phs.filter(p=>p!=='rp');S.phase=0}
  S.prepOn=false;S.prepped={};S.prepQ=used.all;S.carPQ=used.all.length>0;setPhase(0);toast(g.name+': '+(g.alias||g.rec.n))}
 function carAbort(){const id=GS.cur,g=GS.guests[id];if(!g)return;if(g.sur&&S.game&&S.game.sur)[...usedTypes()].filter(t=>!['reis','wasabi'].includes(t)).forEach(t=>invTake(t,1));g.st='wait';g.pat=Math.max(5,g.pat-g.max/3);g.tipLost=true;toast(g.name+tx([' ist verärgert – die verwendeten Zutaten sind weg',' is annoyed – the ingredients used are gone']));S.game=null;fresh('chu',null);hub()}
-function carPrepStation(t){close();fresh('chu',null);S.phs=['prep'];S.phase=0;S.game={car:true,carPrep:true,ptype:t,ing:new Set([t]),top:new Set(),name:tx(['Vorbereitung','Prep'])};S.prepOn=true;S.prepped={};S.prepQ=[];setPhase(0);prepSelect(t);toast(invName(t)+': '+tx(['einmal vorbereiten – gilt für alles Gekaufte','prep it once – counts for everything you bought']))}
+function carPrepStation(t){unsafe();close();fresh('chu',null);S.phs=['prep'];S.phase=0;S.game={car:true,carPrep:true,ptype:t,ing:new Set([t]),top:new Set(),name:tx(['Vorbereitung','Prep'])};S.prepOn=true;S.prepped={};S.prepQ=[];setPhase(0);prepSelect(t);toast(invName(t)+': '+tx(['einmal vorbereiten – gilt für alles Gekaufte','prep it once – counts for everything you bought']))}
 function carPrepDone(){S.game=null;fresh('chu',null);hub()}
 function carEnd(){if(GS.emp){carEndEmp();return}
  const C=G.car,spoilM={};C.inv.forEach(b=>{if(b.exp<=C.day&&b.n>0)spoilM[b.t]=(spoilM[b.t]||0)+b.n});C.inv=C.inv.filter(b=>!(b.exp<=C.day));const spoil=Object.entries(spoilM).map(([t,n])=>n+'× '+invName(t));
  const buy0=GS.buy||0,bon0=GS.bonus||[],ev0=GS.ev;const worked=GS.crew?C.staff:[],wages=worked.reduce((a,x)=>a+WAGE[x.r],0),proms=[];worked.forEach(st=>{st.sh++;if(st.r<4&&st.r<RCAP[lvl()]&&st.sh>=NEEDSH[st.r]){promote(st);proms.push(st.n+': '+tx(SRANK[st.r]))}});const brY=C.branches.reduce((a,b)=>{const v=branchIncome(b);b.age++;return a+v},0),bonY=GS.bonY||0,gross=GS.rev+GS.tips+bonY+brY,costs=rent()+wages+C.debt,earned=Math.max(0,gross-costs),owed=Math.max(0,costs-gross);const rent0=rent(),debt0=C.debt;C.debt=owed;const served=GS.log.filter(x=>!x.left).length,left=GS.log.filter(x=>x.left).length,avg=served?GS.log.filter(x=>!x.left).reduce((s,x)=>s+x.st,0)/served:0;
- const ups=stageUp();G.tips+=earned;G.earned=(G.earned||0)+earned;C.revenue+=gross;C.best=Math.max(C.best,earned);C.day++;saveG();const log=GS.log;GS=null;
+ const ups=stageUp();G.tips+=earned;G.earned=(G.earned||0)+earned;C.revenue+=gross;C.best=Math.max(C.best,earned);C.day++;saveG();const log=GS.log;GS=null;saveRun();RUNSAFE=false;
  sheet(`<h2>${tx(['Abrechnung','Summary'])} · ${tx(['Tag','Day'])} ${C.day}</h2><p>${served} ${tx(['Gäste bedient','guests served'])} · ${left} ${tx(['gegangen','left'])} · Ø ${avg.toFixed(1)} ★</p>
  <div class="srow"><span>${tx(['Umsatz','Revenue'])}</span><b>${gross-bonY-brY-log.reduce((s,x)=>s+(x.tip||0),0)} ¥</b></div><div class="srow"><span>${tx(['Trinkgeld','Tips'])}</span><b>${log.reduce((s,x)=>s+(x.tip||0),0)} ¥</b></div>${bonY?`<div class="srow"><span>${tx(['Ereignis-Bonus','Event bonus'])}</span><b>${bonY} ¥</b></div>`:''}${brY?`<div class="srow"><span>${tx(['Filialen','Branches'])}</span><b>${brY} ¥</b></div>`:''}${buy0?`<div class="srow"><span>${tx(['Einkauf (vorab bezahlt)','Shopping (paid up front)'])}</span><b>${buy0} ¥</b></div>`:''}<div class="srow"><span>${tx(['Miete','Rent'])}</span><b>−${rent0} ¥</b></div>${wages?`<div class="srow"><span>${tx(['Löhne','Wages'])}</span><b>−${wages} ¥</b></div>`:''}${debt0?`<div class="srow"><span>${tx(['Offenes von früher','Owed from before'])}</span><b>−${debt0} ¥</b></div>`:''}<div class="srow"><span><b>${tx(['Gewinn','Profit'])}</b></span><b>${earned} ¥</b></div>${owed?`<p style="color:#d2412c">${tx(['Mindestbetrieb: ','Minimum operation: '])}${owed} ¥ ${tx(['werden gestundet und später abgezogen. Der Laden läuft weiter','are deferred and taken later. The shop keeps running'])}${C.staff.length&&C.debt>150?tx([' – über 150 ¥ Schulden hilft dein Team erst wieder, wenn du unter diese Grenze kommst.',' – above 150 ¥ of debt your team only helps again once you’re below that limit.']):'.'}</p>`:''}${ev0&&ev0.k?`<p><b>${tx(EVN[ev0.k].n)}</b>${bon0.length?': '+bon0.join(' · '):ev0.k==='wedding'||ev0.k==='omakase'?tx([' – leider nicht komplett geschafft',' – not quite completed']):''}</p>`:''}${spoil.length?`<p style="color:#d2412c">${tx(['Verdorben','Spoiled'])}: ${spoil.join(', ')}</p>`:''}${proms.length?`<p>⬆ ${proms.join(' · ')}</p>`:''}${ups.map(i=>`<div class="pot"><b>🎉 ${tx(['Neue Ladenstufe','New shop level'])} ${i+1}: ${stgName(i)}</b><div><small>${tx(['Neu','New'])}: ${tx(STG[i].u)}</small></div></div>`).join('')}
  <ul>${log.map(x=>`<li>${x.g.name}: ${x.g.oma&&!x.g.chosen?'Omakase':x.g.rec.n} – ${x.left?tx(['gegangen','left']):'★'.repeat(x.st)+(x.tip?` +${x.tip} ¥`:'')}</li>`).join('')}</ul>
  <div class="acts"><button class="bt s" id="menu2">${tx(['Menü','Menu'])}</button><button class="bt p" id="nextD">${tx(['Nächster Tag','Next day'])}</button></div>`);
  $('#menu2').onclick=menu;$('#nextD').onclick=carHome}
 function carEndEmp(){const C=G.car,tips=GS.log.reduce((s,x)=>s+(x.tip||0),0),pk=Math.min(EMPW,5*(GS.peekN||0)),pay=EMPW-pk+tips,served=GS.log.filter(x=>!x.left).length,left=GS.log.filter(x=>x.left).length,avg=served?GS.log.filter(x=>!x.left).reduce((s,x)=>s+x.st,0)/served:0;
- C.emp++;G.tips+=pay;G.earned=(G.earned||0)+pay;saveG();const log=GS.log;GS=null;const ready=C.emp>=EMPMIN;
+ C.emp++;G.tips+=pay;G.earned=(G.earned||0)+pay;saveG();const log=GS.log;GS=null;saveRun();RUNSAFE=false;const ready=C.emp>=EMPMIN;
  const boss=avg>=4.2?tx(['„Ausgezeichnet. So arbeitet ein Itamae.“','“Excellent. That’s how an itamae works.”']):avg>=3?tx(['„Ordentlich. Morgen wieder.“','“Decent. See you tomorrow.”']):tx(['„Da geht noch mehr.“','“You can do better.”']);
  sheet(`<h2>${tx(['Feierabend','End of shift'])} · ${tx(['Schicht','Shift'])} ${C.emp}</h2><p>${served} ${tx(['Gäste bedient','guests served'])} · ${left} ${tx(['gegangen','left'])} · Ø ${avg.toFixed(1)} ★</p><p><i>${tx(BOSS)}: ${boss}</i></p>
  <div class="srow"><span>${tx(['Lohn','Wage'])}</span><b>${EMPW} ¥</b></div>${pk?`<div class="srow"><span>${tx(['Spickzettel','Cheat sheets'])} (${pk/5}×)</span><b>−${pk} ¥</b></div>`:''}<div class="srow"><span>${tx(['Trinkgeld','Tips'])}</span><b>${tips} ¥</b></div><div class="srow"><span><b>${tx(['Verdient','Earned'])}</b></span><b>${pay} ¥</b></div>
@@ -2437,7 +2440,7 @@ function carEndEmp(){const C=G.car,tips=GS.log.reduce((s,x)=>s+(x.tip||0),0),pk=
  $('#menu2').onclick=menu;$('#nextD').onclick=carHome}
 function carBons(){const ws=GS.guests.filter(g=>g.st==='wait');if(!ws.length)return`<p><small>${GS.clock<SHIFT?tx(['Gerade kein Gast – Zeit zum Vorbereiten.','No guests right now – time to prep.']):tx(['Feierabend – gleich kommt die Abrechnung.','Closing time – the summary is coming.'])}</small></p>`;
  return ws.map(g=>`<button data-g="${g.id}"><b>${g.name}: ${g.alias||((inSeason(g.rec)?season().i+' ':'')+g.rec.n)}</b><small>${tx(g.type.n)}${g.reg?' · '+tx(['Besuch','visit'])+' '+(g.reg.v+1)+(g.reg.v<2?' · 📝 '+tx(['Bestellung merken!','remember the order!']):''):''} · ${g.sur?tx(['Preis nach Zutaten','price by ingredients']):price(g.rec)+' ¥'}${!g.sur&&GS.pot.g<riceNeed({sub:g.rec.s,rec:g.rec,w:g.w})?` · <span style="color:#d2412c">${tx(['Reis reicht nicht','not enough rice'])}</span>`:''}</small>${g.sur&&g.cons.length?`<div class="wl">${g.cons.map(c=>`<span class="ch">${surLabel(c)}</span>`).join('')}</div>`:''}${g.w.length?`<div class="wl">${g.w.map(w=>`<span class="ch${w.k==='al'?' al':''}">${wishLabel(w)}</span>`).join('')}</div>`:''}<div class="bar"><i class="pat" data-g="${g.id}" style="width:${Math.round(g.pat/g.max*100)}%;background:${g.pat/g.max>.4?'#2f7a3a':g.pat/g.max>.2?'#c98a1a':'#d2412c'}"></i></div></button>`).join('')}
-function carTick(dt){if(!GS||!GS.car||!GS.open||document.hidden||($('#mCar')&&$('#modal').classList.contains('on')))return;const s=dt/1000;GS.clock+=s;
+function carTick(dt){if(!GS||!GS.car||!GS.open||document.hidden||($('#mCar')&&$('#modal').classList.contains('on')))return;const s=dt/1000;GS.clock+=s;GS.svT=(GS.svT||0)+s;if(GS.svT>4){GS.svT=0;if(RUNSAFE)saveRun()}
  if(GS.ev&&GS.ev.k&&!GS.evDone){if((GS.ev.k==='wedding'&&GS.clock>40)||(GS.ev.k==='omakase'&&GS.clock>20)){GS.evDone=1;spawnTable(GS.ev.k)}}
  if(GS.ev&&GS.ev.k==='power'&&!GS.powT&&GS.clock>=SHIFT/2){GS.powT=1;toast(tx(['Der Strom ist wieder da!','The power is back!']))}
  if(GS.clock<SHIFT){GS.next-=s;const seated=GS.guests.filter(g=>(g.st==='wait'||g.st==='cook')&&!g.table).length;
@@ -2457,8 +2460,8 @@ function carDishDone(rows,notes){const g=GS.guests[GS.cur],o=GS.orders[GS.cur];i
  let tot=rows.reduce((s,r)=>s+clamp(r[1],0,100),0)/rows.length;if(o.w.some(w=>w.k==='al'&&!wishOk(w)))tot-=20;const strict=Math.max(0,carRep()-3)*3+(g.type.strict||0);tot=clamp(tot-strict,0,100);const st=clamp(Math.round(tot/20),1,5);
  const pr=price(g.rec),tip=g.tipLost?0:Math.round(pr*.5*Math.max(0,(st-2)/3)*(g.pat/g.max)*g.type.tip*stageTip()*(inSeason(g.rec)?2:1));
  g.st='done';GS.rev+=pr;GS.tips+=tip;G.car.served++;if(!GS.emp){pushStars(st,g.critic?5:1);if(st>=3)G.car.happy++;const lk=bkey(g.rec);G.car.learn[lk]=(G.car.learn[lk]||0)+1}if(g.reg)g.reg.v++;let newSig=false;if(st===5&&!GS.emp){const kk=bkey(g.rec);G.car.sig5[kk]=(G.car.sig5[kk]||0)+1;if(G.car.sig5[kk]===10)newSig=true}GS.log.push({g,st,pr,tip});
- const gb=groupBonus(g);if(gb)GS.bonus.push(gb);if(inSeason(g.rec))G.car.seasonServed=(G.car.seasonServed||0)+1;
- const gl=earn(st,'car').concat(glossUnlock(dishKeys()));saveG();
+ const gb=groupBonus(g);if(gb)GS.bonus.push(gb);RUNSAFE=true;if(inSeason(g.rec))G.car.seasonServed=(G.car.seasonServed||0)+1;
+ const gl=earn(st,'car').concat(glossUnlock(dishKeys()));saveG();saveRun();
  sheet(`<div class="stars">${'★'.repeat(st)}${'☆'.repeat(5-st)}</div><h2>${g.name}: ${g.rec.n}</h2>${g.alias?`<p>${tx(['„Wie immer“ war: ','“The usual” was: '])}<b>${g.rec.n}</b></p>`:''}${g.critic?`<p><b>${tx(['Das war ein Restaurantkritiker! Seine Wertung zählt fünffach für deinen Ruf.','That was a restaurant critic! The rating counts five times for your reputation.'])}</b></p>`:''}${inSeason(g.rec)?`<p>${season().i} ${tx(['Saisongericht – doppeltes Trinkgeld','Seasonal dish – double tip'])}</p>`:''}${gb?`<p><b>🎉 ${gb}</b></p>`:''}${newSig?`<p><b>⭐ ${tx(['Neues Signaturgericht! Ab jetzt doppelter Preis.','New signature dish! Double price from now on.'])}</b></p>`:''}${g.type.k==='gour'?`<p><small>${tx(['Feinschmecker bewerten strenger.','Gourmets judge more strictly.'])}</small></p>`:''}<p>${Math.round(tot)} ${tx(['Punkte','points'])} · ${pr} ¥${tip?` + ${tip} ¥ ${tx(['Trinkgeld','tip'])}`:''}</p>${gainHTML(gl)}
  ${rows.map(([n,v])=>`<div class="row"><span>${n}</span><div class="bar"><i style="width:${Math.round(clamp(v,0,100))}%"></i></div><b>${Math.round(clamp(v,0,100))}</b></div>`).join('')}
  ${notes.length?'<ul>'+[...new Set(notes)].slice(0,3).map(n=>`<li>${n}</li>`).join('')+'</ul>':''}
@@ -2531,6 +2534,36 @@ function quiz(back){back=back||menu;const R={qs:qRound(),i:0,ok:0};
   <div class="acts"><button class="bt s" id="qg">${tx(['Glossar','Glossary'])}</button><button class="bt s" id="qm">${tx(['Menü','Menu'])}</button><button class="bt p" id="qa">${tx(['Nochmal','Again'])}</button></div>`);
   $('#cl').onclick=back;$('#qm').onclick=back;$('#qa').onclick=()=>quiz(back);$('#qg').onclick=()=>glossary(()=>quiz(back))};
  show()}
+/* ---------- Weitermachen nach Unterbrechung ---------- */
+const RUNK='sushiRun';let RUNSAFE=false;
+function runSer(){if(!GS)return null;
+ if(GS.car){const rk=r=>r?(recByKey(bkey(r))?{k:bkey(r)}:{o:r}):null,o={...GS};
+  o.guests=GS.guests.map(g=>({...g,rec:rk(g.rec),reg:g.reg?G.car.regs.indexOf(g.reg):-1}));o.menu=GS.menu.map(bkey);o.log=GS.log.map(l=>({...l,g:l.g.id}));o.orders=[];o.cur=null;
+  o.wsb={n:GS.wsb.n,q:GS.wsb.q,age:GS.wsb.t?(performance.now()-GS.wsb.t)/1000:null};return{car:true,gs:o,inv:G.car.inv}}
+ return{car:false,lv:GS.lv,ord:GS.orders.map(o=>({done:o.done,score:o.score,stars:o.stars,tip:o.tip,rows:o.rows,notes:o.notes,h:o.h})),pot:GS.pot,tipsEarned:GS.tipsEarned,lastGain:GS.lastGain||null,wsb:GS.wsb?{n:GS.wsb.n,q:GS.wsb.q,age:GS.wsb.t?(performance.now()-GS.wsb.t)/1000:null}:null}}
+function saveRun(){try{const d=runSer();if(d){d.slot=activeSlot();d.t=Date.now();lsSet(RUNK,JSON.stringify(d))}else lsSet(RUNK,null)}catch(e){}}
+function markSafe(){RUNSAFE=true;saveRun()}
+const unsafe=()=>{RUNSAFE=false};
+const wsbBack=w=>w?{n:w.n,q:w.q,t:w.age!=null?performance.now()-w.age*1000:0}:null;
+function runRestore(d){
+ if(d.car){const o=d.gs,rb=x=>x?(x.k?recByKey(x.k):x.o):null;G.car.inv=d.inv||[];
+  o.guests=o.guests.map(g=>({...g,rec:rb(g.rec)||recByKey(o.menu[0]),reg:g.reg>=0?G.car.regs[g.reg]:undefined}));o.menu=o.menu.map(recByKey).filter(Boolean);o.log=o.log.map(l=>({...l,g:o.guests[l.g]}));o.wsb=wsbBack(o.wsb);o.orders=[];o.cur=null;
+  GS=o;saveG();close();S.game=null;fresh('chu',null);hub();return}
+ const L=LV[d.lv];GS={lv:d.lv,orders:L.o.map((o,j)=>({...o,h:helpOf(d.lv,o),g:GUESTS[(d.lv*3+j)%GUESTS.length],done:false,score:null,tip:0,startT:0,rows:null})),pot:d.pot,cur:null,tipsEarned:d.tipsEarned||0,wsb:d.lv>=WSB_LV?(wsbBack(d.wsb)||{n:0,t:0,q:0}):null,lastGain:d.lastGain};
+ d.ord.forEach((x,j)=>{if(GS.orders[j])Object.assign(GS.orders[j],x)});close();S.game=null;fresh('chu',null);
+ if(L.ty==='learn')startDish(0);else hub()}
+function offerRun(){let d=null;try{d=JSON.parse(lsGet(RUNK)||'null')}catch(e){}if(!d||d.slot!==activeSlot())return;
+ if(d.car&&!(G.car&&G.car.ver>=2)){lsSet(RUNK,null);return}
+ const what=d.car?(d.gs.emp?tx(['einer Schicht bei Meister Tanaka','a shift at Master Tanaka’s']):tx(['einer Schicht in deinem Laden (Tag ','a shift in your shop (day '])+(G.car.day+1)+')'):tx(['Level ','level '])+(d.lv+1)+' · '+tx(LV[d.lv].n);
+ sheet(`<h2>${tx(['Weitermachen?','Continue?'])}</h2><p>${tx(['Du warst mitten in ','You were in the middle of '])}${what}.</p><p><small>${tx(['Ein angefangenes Gericht beginnt von vorne – ohne Abzug und ohne Zutatenverlust.','A dish you had started begins again – no penalty and no lost ingredients.'])}</small></p>
+ <div class="acts"><button class="bt s" id="rd">${tx(['Verwerfen','Discard'])}</button><button class="bt p" id="rc2">${tx(['Weitermachen','Continue'])}</button></div>`);
+ $('#rd').onclick=()=>{sheet(`<h2>${tx(['Wirklich verwerfen?','Really discard?'])}</h2><p>${d.car?tx(['Die Schicht wird ohne Abrechnung beendet.','The shift ends without a summary.']):tx(['Der Fortschritt in diesem Level geht verloren.','Progress in this level will be lost.'])}</p><div class="acts"><button class="bt s" id="no">${tx(['Zurück','Back'])}</button><button class="bt p danger" id="yes">${tx(['Verwerfen','Discard'])}</button></div>`);$('#no').onclick=offerRun;$('#yes').onclick=()=>{lsSet(RUNK,null);menu()}};
+ $('#rc2').onclick=()=>{try{runRestore(d)}catch(e){lsSet(RUNK,null);toast(tx(['Der Zwischenstand ließ sich leider nicht laden.','Sorry, the saved progress could not be loaded.']));menu()}}}
+let hidAt=0;
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=performance.now();if(RUNSAFE)saveRun()}else if(hidAt){const d=performance.now()-hidAt;hidAt=0;
+ if(S.game&&S.game.t0)S.game.t0+=d;if(GS&&!GS.car&&GS.cur!=null&&GS.orders[GS.cur]&&GS.orders[GS.cur].startT)GS.orders[GS.cur].startT+=d;if(GS&&GS.car&&GS.orders&&GS.cur!=null&&GS.orders[GS.cur])GS.orders[GS.cur].startT+=d;
+ if(S.rp&&S.rp.cooking&&S.rp.t0)S.rp.t0+=d;if(S.tm&&S.tm.run)S.tm.t0+=d;if(GS&&GS.wsb&&GS.wsb.t)GS.wsb.t+=d}});
+addEventListener('pagehide',()=>{if(RUNSAFE)saveRun()});
 /* ================= Tutorial ================= */
 const LESSONS=[
  {n:'Lektion 1: Deine erste Rolle',d:'Reis kochen, Nori zuschneiden, rollen, schneiden',sub:'hoso',rec:()=>RECIPES.find(r=>r.n==='Kappa Maki'),rice:1},
@@ -2628,7 +2661,7 @@ const THUMB={};
 function menu(){
  sheet(`<div class="lang"><button data-l="de" class="${LANG==='de'?'on':''}">Deutsch</button><button data-l="en" class="${LANG==='en'?'on':''}">English</button></div><div class="hero" style="background-image:url(${heroSrc})"></div><h2>Sushi Studio</h2><p>Reis formen, belegen, rollen, schneiden, anrichten – alles mit eigenen Händen.</p>
  <div class="big"><button id="mTut" class="tut"><b>Tutorial</b><span>Schritt für Schritt lernen – drei kurze Lektionen.</span></button><button id="mGame" class="tut"><b>Der Weg zum Itamae</b><span>Spielmodus: vom Lehrling zum Meister – 50 Level in 7 Kapiteln.</span></button><button id="mCar" class="tut"><b>${tx(['Mein eigener Laden','My own shop'])}</b><span>${GS&&GS.car?tx(['Schicht läuft – hier geht es weiter (die Uhr ist pausiert).','Shift running – continue here (the clock is paused).']):carUnlocked()?tx(['Endlos: Schichten, Gäste, Abrechnung – ohne Anleitung.','Endless: shifts, guests, takings – no guidance.']):tx(['Wird mit der Meisterprüfung freigeschaltet.','Unlocks with the master exam.'])}</span></button><button id="mFree"><b>Freies Spiel</b><span>Ohne Vorgaben – du entscheidest alles selbst.</span></button><button id="mRec"><b>Rezepte</b><span>${RECIPES.length} Rezepte – mit Bewertung.</span></button><button id="mQuiz"><b>Sushi-Quiz</b><span>${tx(['10 Fragen zu Zutaten, Rezepten und Handwerk.','10 questions on ingredients, recipes and craft.'])}</span></button></div>
- <div class="m2"><button id="mShop"><b>${tx(['Laden','Shop'])}</b><span>${G.tips} ¥</span></button><button id="mBook"><b>${tx(['Sammelbuch','Collection'])}</b><span>${Object.keys(G.book).length}/${RECIPES.length}</span></button><button id="mAch"><b>${tx(['Erfolge','Achievements'])}</b><span>${G.ach.length}/${ACH.length}</span></button><button id="mGl"><b>${tx(['Glossar','Glossary'])}</b><span>${G.gloss.length+(G.made||[]).length}/${GLOSS.length+RECIPES.length}</span></button></div><button class="sv" id="mStat">${tx(['Statistik','Statistics'])}</button><button class="sv" id="mSave">${tx(['Spielstände & Sicherung','Save slots & backup'])}</button>`);
+ <div class="m2"><button id="mShop"><b>${tx(['Shop','Shop'])}</b><span>${G.tips} ¥</span></button><button id="mBook"><b>${tx(['Sammelbuch','Collection'])}</b><span>${Object.keys(G.book).length}/${RECIPES.length}</span></button><button id="mAch"><b>${tx(['Erfolge','Achievements'])}</b><span>${G.ach.length}/${ACH.length}</span></button><button id="mGl"><b>${tx(['Glossar','Glossary'])}</b><span>${G.gloss.length+(G.made||[]).length}/${GLOSS.length+RECIPES.length}</span></button></div><button class="sv" id="mStat">${tx(['Statistik','Statistics'])}</button><button class="sv" id="mSave">${tx(['Spielstände & Sicherung','Save slots & backup'])}</button>`);
  document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
  $('#mTut').onclick=lessonMenu;$('#mStat').onclick=()=>stats(menu);$('#mCar').onclick=carHome;$('#mGame').onclick=gameMap;$('#mFree').onclick=()=>pickCat('free');$('#mRec').onclick=()=>pickCat('rec');$('#mShop').onclick=()=>shop(menu);$('#mBook').onclick=()=>book(menu);$('#mAch').onclick=()=>achList(menu);$('#mGl').onclick=()=>glossary(menu);$('#mQuiz').onclick=()=>quiz(menu);$('#mSave').onclick=saveMenu;
 }
@@ -2675,7 +2708,7 @@ function tick(t){const dt=Math.min(50,t-(lastT||t));lastT=t;const k=K(),P=S.cur;
  if(dirty){dirty=false;render()}
  requestAnimationFrame(tick);
 }
-document.documentElement.lang=LANG;fresh('chu',null);resize();requestAnimationFrame(tick);menu();if(LANG==='en')trNode(document.body);
+document.documentElement.lang=LANG;fresh('chu',null);resize();requestAnimationFrame(tick);menu();if(LANG==='en')trNode(document.body);setTimeout(offerRun,150);
 document.fonts&&document.fonts.ready.then(()=>{dirty=true});
 }
 </script>
