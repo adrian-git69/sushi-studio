@@ -24,6 +24,7 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .duty{display:grid;grid-template-columns:1fr 118px;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:#efe6d6;margin-bottom:8px}.duty small{display:block;font-size:12px;opacity:.75;margin-top:2px}.duty select{font:inherit;font-size:14px;padding:7px 8px;border-radius:10px;border:1px solid #c9bfae;background:#fffdf8;width:100%}.duty select:disabled{opacity:.5}
 .rl.qz{grid-template-columns:1fr!important}.rl.qz button{text-align:left}.rl.qz button.ok,.rl.qz button.bad{opacity:1!important}.rl.qz button.ok{border-color:#2f7a3a!important;background:#e2f0de!important;opacity:1}.rl.qz button.bad{border-color:#d2412c!important;background:#f7dfd9!important;opacity:1}.rl.qz button:disabled{opacity:.5}
+.crc{display:flex;flex-direction:column;gap:4px;padding:8px;border-radius:14px;background:#efe6d6;text-align:left}.crc img{width:100%;border-radius:10px}.crc .ph{height:70px;display:grid;place-items:center;border-radius:10px;background:#e2d6c2}.crc small{font-size:12px;opacity:.8}.crc .bt{align-self:flex-end;padding:4px 10px}
 </style>
 </head>
 <body>
@@ -1196,7 +1197,7 @@ function stopTimer(){const k=K(),P=S.cur;if(!S.tm)return;S.tm.run=false;const v=
 const HINT={prep:'Zutat wählen und vorbereiten – jede Zutat ergibt 3 Portionen',rp:'',nori:'Waagerecht entlang der Linie über das Blatt wischen',foil:'Matte antippen, um sie in Frischhaltefolie zu wickeln',paper:'Papierfarbe wählen',flip:'Antippen, um das Blatt zu wenden – Reis nach unten, Nori nach oben',rice:'Reis mit Finger oder Maus verteilen – oben einen Rand frei lassen',fill:'Zutat dreimal antippen = ganze Breite · ziehen · ⟳ drehen',roll:'Von unten nach oben über die Matte wischen, um zu rollen',top:'Topping wählen, dann auf die Rolle tippen',rpress:'Rolle antippen, um sie unter Folie anzudrücken',fry:'Teig, optional Panko, dann ins Öl – goldbraun herausnehmen',torch:'Über die Toppings streichen, um sie zu flämmen – oder Ofen',cut:'Quer über die Rolle wischen, um sie zu schneiden',cone:'Im Kreis wischen, um die Tüte zu rollen',plate:'Stücke und Beilagen anordnen · drehen mit zwei Fingern, Rechtsklick oder Mausrad',
  slice:'Fisch wählen, dann schräg über den Block wischen',marinate:'Fisch wählen · Start und im grünen Bereich stoppen',grill:'Belag wählen · „Grillen“ tippen und im grünen Bereich stoppen',form:'Über den Reis reiben, bis er glatt und oval ist – Größe an die Linie anpassen',fish:'Belag mittig auf den Reis ziehen · optional Wasabi',press:'Fisch antippen zum Andrücken · Garnitur wählen und auftippen',ntorch:'Fisch gedrückt halten und darüber streichen',wrap:'Im Kreis um den Reis wischen, um das Nori-Band zu wickeln',gfill:'Füllung wählen und ins Schiffchen tippen',chop:'Fisch wählen, dann schnell antippen, um zu hacken',mix:'Zutaten wählen und im Kreis rühren'};
 const RPH=['Im Kreis rühren, bis das Wasser klar ist – 3 Spülgänge','Kochen starten – Deckel zu lassen','Sushi-Essig dazugeben (ideal: 3 Schuss)','Mit Schnitten unterheben und fächeln, bis der Reis abgekühlt ist'];
-function hintText(k){if(S.mini)return miniHint();if(k==='top'&&S.recipe&&S.recipe.f&&!(S.recipe.t&&S.recipe.t.length)&&!hidden())return'Keine Toppings in diesem Rezept – einfach weiter';if(k==='prep'&&S.pw)return tx(PREP[S.pw.type][S.pw.step].t);if(k==='rp')return RPH[Math.min(3,S.rp.step)];if(k==='rice'){if(S.kind==='ura'){const Rc=hidden()?null:S.show||S.recipe;if(Rc&&Rc.c&&S.coat!==Rc.c)return`Erst den Mantel: „${COAT[Rc.c]}-Mantel“ wählen`;if(Rc&&!Rc.c)return'Reis bis an alle Ränder verteilen · dieses Rezept hat keinen Mantel';return'Reis bis an alle Ränder verteilen · Mantel links in der Leiste wählen'}if(S.kind==='temaki')return'Reis nur auf das linke Drittel verteilen'}if(k==='fill'&&S.kind==='temaki')return'Zutat antippen – sie liegt schräg auf dem Reis · ziehen · ⟳ drehen';if(k==='fill'&&S.prepOn)return'Vorbereitete Zutat dreimal antippen = ganze Breite · ziehen · ⟳ drehen';return HINT[k]}
+function hintText(k){if(S.mini)return miniHint();if(k==='top'&&S.recipe&&S.recipe.f&&!(S.recipe.t&&S.recipe.t.length)&&!hidden())return'Keine Toppings in diesem Rezept – einfach weiter';if(k==='prep'&&S.pw)return tx(PS(S.pw.type)[S.pw.step].t);if(k==='rp')return RPH[Math.min(3,S.rp.step)];if(k==='rice'){if(S.kind==='ura'){const Rc=hidden()?null:S.show||S.recipe;if(Rc&&Rc.c&&S.coat!==Rc.c)return`Erst den Mantel: „${COAT[Rc.c]}-Mantel“ wählen`;if(Rc&&!Rc.c)return'Reis bis an alle Ränder verteilen · dieses Rezept hat keinen Mantel';return'Reis bis an alle Ränder verteilen · Mantel links in der Leiste wählen'}if(S.kind==='temaki')return'Reis nur auf das linke Drittel verteilen'}if(k==='fill'&&S.kind==='temaki')return'Zutat antippen – sie liegt schräg auf dem Reis · ziehen · ⟳ drehen';if(k==='fill'&&S.prepOn)return'Vorbereitete Zutat dreimal antippen = ganze Breite · ziehen · ⟳ drehen';return HINT[k]}
 function setPhase(n){setTimeout(()=>{if(typeof crewPhase==='function'&&GS&&GS.car)crewPhase()},350);setTimeout(()=>{if(K()==='top'&&!S.topNoted&&S.game&&!S.tut&&S.recipe&&!(S.recipe.t&&S.recipe.t.length)&&!hidden()){S.topNoted=1;G.noTop=(G.noTop||0)+1;if(G.noTop<=2)notice('Dieses Rezept braucht keine Toppings – tippe einfach auf „Weiter“.');saveG()}},0);
  S.phase=n;const k=K(),P=S.cur;
  if(k==='roll'){S.sel=null;S.cache.clear();S.endImg=crossImg(pieceData(ROLL.x1-26,ROLL.x1),58)}
@@ -1276,7 +1277,7 @@ function renderTools(){window.__toolT=performance.now();
    sep();add(tl(gl('✦','Gleichmäßig'),0,autoRice));add(tl(gl('⌫','Reis weg'),0,()=>{rctx.clearRect(0,0,RC.width,RC.height);S.grid.fill(0);dirty=true;updateUI()}));
    break;
   case'flip':add(tl(gl('⇅','Wenden'),0,doFlip));break;
-  case'prep':prepTypes().forEach(t=>{const b=tl(im(ICON[t],ING[t].n),S.pw&&S.pw.type===t,()=>prepSelect(t));if(S.prepped[t])b.insertAdjacentHTML('beforeend',`<i class="bd">${prepAvail(t)}</i>`);add(b)});sep();
+  case'prep':(S.game&&S.game.ptype?[S.game.ptype]:prepTypes()).forEach(t=>{const b=tl(im(ICON[t]||NICON[t],pnm(t)),S.pw&&S.pw.type===t,()=>prepSelect(t));if(S.prepped[t])b.insertAdjacentHTML('beforeend',`<i class="bd">${prepAvail(t)}</i>`);add(b)});sep();
    add(tl(gl('↺','Neu anfangen'),0,()=>{if(S.pw)prepSelect(S.pw.type)},!S.pw||S.pw.step===0&&S.pw.cnt===0));break;
   case'fill':Object.keys(ING).filter(t=>!S.game||!S.game.ing||S.game.ing.has(t)).forEach(t=>{const np=needsPrep(t),b=tl(im(ICON[t],ING[t].n),0,()=>{if(needsPrep(t)&&prepAvail(t)<=0)return;addIng(t)},np&&prepAvail(t)<=0);if(np&&prepAvail(t)<=0)b.dataset.why=S.prepped[t]?'Alle vorbereiteten Portionen sind verbraucht – geh zurück zu „Vorbereiten“.':'Diese Zutat ist noch nicht vorbereitet – geh zurück zu „Vorbereiten“.';if(np&&S.prepped[t])b.insertAdjacentHTML('beforeend',`<i class="bd">${prepAvail(t)}</i>`);add(b)});sep();
    {const strip=S.sel&&!ING[S.sel.type].sp;
@@ -1357,7 +1358,7 @@ function updateUI(){
  if(S.game&&S.game.w&&S.game.w.length){rc.style.display='flex';rc.insertAdjacentHTML('beforeend',S.game.w.map(w=>`<span class="ch al">${wishLabel(w)}</span>`).join(''))}
  if(S.game&&S.game.limit){rc.style.display='flex';rc.insertAdjacentHTML('beforeend','<span class="ch" id="tmr"></span>');updTimer()}
  if(S.game&&S.game.car&&!S.game.carPrep&&GS&&GS.car){rc.style.display='flex';rc.insertAdjacentHTML('beforeend',`<button class="peek" id="abort">${tx(['Bon abbrechen','Drop order'])}</button>`);$('#abort').onclick=carAbort}
- if(S.game&&S.game.carPrep){nx.textContent=tx(['Fertig','Done'])+' ✓'}
+ if(S.game&&S.game.carPrep){nx.textContent=tx(['Abbrechen','Cancel'])}
  if(['top','cut','press','gfill','fish','slice','marinate','grill','fry','nori','foil','paper','rp','chop','mix'].includes(k))renderTools();
  coach();
 }
@@ -1653,16 +1654,17 @@ PREP.ebi=[{k:'t',n:2,id:'shell',t:['Schäl die Garnelen: zweimal antippen.','Pee
 PREP.surimi=[{k:'o',n:4,id:'shred',t:['Zupf das Surimi auseinander: viermal von der Mitte nach außen wischen.','Shred the surimi: swipe outwards from the middle four times.']}];
 const PSK={gurke:['#3f7a2a','#d6edc0'],avocado:['#2f4a1e','#c3dc72'],karotte:['#c9661a','#f08a1c'],rotebete:['#4a1a28','#8e1f4f'],mango:['#8fae3a','#ffb52e'],paprika:['#d93a2b','#e85a40'],spargel:['#5f8f2a','#a9cf6b'],ebi:['#e9a48a','#fbf1e6'],surimi:['#e2452e','#fff4ee']};
 const needsPrep=t=>S.prepOn&&!!PREP[t];
+const pnm=t=>ING[t]?ING[t].n:(typeof invName==='function'?invName(t):t);
 const prepAvail=t=>(S.prepped[t]||0)-S.items.filter(i=>i.type===t).length;
 function withPrep(on){S.prepOn=!!on;if(on&&S.phs.includes('fill')&&!S.phs.includes('prep')){const p=[...S.phs];p.splice(p.indexOf('fill'),0,'prep');S.phs=p}updateUI();renderTools()}
 const prepTypes=()=>Object.keys(PREP).filter(t=>ING[t]&&(!S.game||!S.game.ing||S.game.ing.has(t)));
 function stepIdeal(st,i){if(st.id==='halve'||st.id==='seed')return CY;return OBY+OBH*(i+1)/(st.n+1)}
 function prepSelect(t){S.pw={type:t,step:0,cnt:0,cuts:[],q:[],seed:sd()};renderTools();updateUI();dirty=true}
-function prepStepDone(){const w=S.pw,st=PREP[w.type][w.step];w.step++;w.cnt=0;w.cuts=[];
- if(w.step>=PREP[w.type].length){const q=w.q.length?w.q.reduce((a,b)=>a+b,0)/w.q.length:100;S.prepped[w.type]=(S.prepped[w.type]||0)+3;G.st.preps=(G.st.preps||0)+1;S.prepQ.push(q);
-  toast(tx([`${ING[w.type].n} vorbereitet – 3 Portionen`,`${ING[w.type].n} ready – 3 portions`]));S.pw=null}
+function prepStepDone(){const w=S.pw,st=PS(w.type)[w.step];w.step++;w.cnt=0;w.cuts=[];
+ if(w.step>=PS(w.type).length){const q=w.q.length?w.q.reduce((a,b)=>a+b,0)/w.q.length:100;if(S.game&&S.game.carPrep){G.st.preps=(G.st.preps||0)+1;toast(tx([`${pnm(w.type)} vorbereitet`,`${pnm(w.type)} prepped`]));S.pw=null;carPrepFinish(w.type,q);return}S.prepped[w.type]=(S.prepped[w.type]||0)+3;G.st.preps=(G.st.preps||0)+1;S.prepQ.push(q);
+  toast(tx([`${pnm(w.type)} vorbereitet – 3 Portionen`,`${pnm(w.type)} ready – 3 portions`]));S.pw=null}
  renderTools();updateUI();dirty=true}
-function prepEnd(d,p){const w=S.pw;if(!w){toast('Wähle zuerst eine Zutat');return}const st=PREP[w.type][w.step],s=d.s,pts=d.pts,dx=p.x-s.x,dy=p.y-s.y,tap=Math.hypot(dx,dy)<14;
+function prepEnd(d,p){const w=S.pw;if(!w){toast('Wähle zuerst eine Zutat');return}const st=PS(w.type)[w.step],s=d.s,pts=d.pts,dx=p.x-s.x,dy=p.y-s.y,tap=Math.hypot(dx,dy)<14;
  const onObj=q=>q.x>OBX-30&&q.x<OBX+OBW+30&&q.y>OBY-40&&q.y<OBY+OBH+40;
  if(st.k==='h'){if(Math.abs(dx)<OBW*.6||Math.abs(dy)>70){toast(tx(['Längs über das ganze Stück wischen','Swipe lengthwise across the whole piece']));return}
   const y=(s.y+p.y)/2;if(y<OBY-20||y>OBY+OBH+20){toast(tx(['Direkt über das Stück wischen','Swipe right across the piece']));return}
@@ -1679,10 +1681,10 @@ function prepEnd(d,p){const w=S.pw;if(!w){toast('Wähle zuerst eine Zutat');retu
  else if(st.k==='o'){if(Math.hypot(s.x-CX,s.y-CY)>100||Math.hypot(dx,dy)<80){toast(tx(['Von der Mitte nach außen wischen','Swipe from the middle outwards']));return}w.cnt++}
  if(w.cnt>=st.n)prepStepDone();else{updateUI();dirty=true}}
 function drawPrepObj(c,now){const w=S.pw;if(!w){c.fillStyle='rgba(60,35,15,.4)';c.font='700 18px "M PLUS Rounded 1c",sans-serif';c.textAlign='center';c.fillText(tr('Wähle unten eine Zutat zum Vorbereiten'),CX,CY);c.textAlign='start';return}
- const t=w.type,ids=PREP[t].slice(0,w.step).map(s=>s.id),cur=PREP[t][w.step],has=id=>ids.includes(id),pk=PSK[t],R=rng(w.seed);
+ const t=w.type,ids=PS(t).slice(0,w.step).map(s=>s.id),cur=PS(t)[w.step],has=id=>ids.includes(id),pk=PSK[t],R=rng(w.seed);
  const peelF=has('peel')?1:cur.id==='peel'?w.cnt/cur.n:0;
  c.save();
- if(PREP[t][0]===STRIPS){if(t==='chicken'){c.fillStyle='rgba(0,0,0,.3)';rr(c,OBX+6,OBY+12,OBW,OBH,14);c.fill();c.fillStyle=ING.chicken.c;rr(c,OBX,OBY,OBW,OBH,14);c.fill();c.strokeStyle='rgba(50,20,5,.5)';c.lineWidth=6;for(let x=OBX+40;x<OBX+OBW;x+=60){c.beginPath();c.moveTo(x,OBY+10);c.lineTo(x-30,OBY+OBH-10);c.stroke()}}
+ if(PS(t)[0]===STRIPS){if(t==='chicken'){c.fillStyle='rgba(0,0,0,.3)';rr(c,OBX+6,OBY+12,OBW,OBH,14);c.fill();c.fillStyle=ING.chicken.c;rr(c,OBX,OBY,OBW,OBH,14);c.fill();c.strokeStyle='rgba(50,20,5,.5)';c.lineWidth=6;for(let x=OBX+40;x<OBX+OBW;x+=60){c.beginPath();c.moveTo(x,OBY+10);c.lineTo(x-30,OBY+OBH-10);c.stroke()}}
   else drawBlockFish(c,t,OBX,OBY,OBW,OBH,w.seed%97)}
  else if(t==='avocado'){const sp=has('twist');
   if(!sp){c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(CX+6,CY+12,200,95,0,0,TAU);c.fill();c.fillStyle=pk[0];c.beginPath();c.ellipse(CX,CY,200,95,0,0,TAU);c.fill();c.fillStyle='rgba(255,255,255,.08)';c.beginPath();c.ellipse(CX-40,CY-30,120,30,-.1,0,TAU);c.fill();if(has('around')){c.strokeStyle='#c3dc72';c.lineWidth=3;c.beginPath();c.ellipse(CX,CY,200,95,0,0,TAU);c.stroke()}}
@@ -1712,13 +1714,13 @@ function drawPrepObj(c,now){const w=S.pw;if(!w){c.fillStyle='rgba(60,35,15,.4)';
  if(cur&&cur.id==='halve')w.cuts.forEach(ct=>{c.strokeStyle='rgba(40,20,10,.65)';c.lineWidth=3;c.beginPath();c.moveTo(OBX,ct.y);c.lineTo(OBX+OBW,ct.y);c.stroke()});
  if(drag&&drag.m==='prep'&&drag.pts.length>1){c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=4;c.lineCap='round';c.beginPath();drag.pts.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.stroke()}
  c.restore();
- c.fillStyle='rgba(60,35,15,.6)';c.font='700 15px "M PLUS Rounded 1c",sans-serif';c.textAlign='center';c.fillText(tr(ING[t].n)+' · '+tx(['Schritt','Step'])+` ${w.step+1}/${PREP[t].length}`,CX,H-62);c.textAlign='start'}
-function prepGuide(){const w=S.pw;if(!w)return null;const st=PREP[w.type][w.step];
+ c.fillStyle='rgba(60,35,15,.6)';c.font='700 15px "M PLUS Rounded 1c",sans-serif';c.textAlign='center';c.fillText(tr(pnm(t))+' · '+tx(['Schritt','Step'])+` ${w.step+1}/${PS(t).length}`,CX,H-62);c.textAlign='start'}
+function prepGuide(){const w=S.pw;if(!w)return null;const st=PS(w.type)[w.step];
  if(st.k==='h'){const y=stepIdeal(st,w.cuts.length);return{l:[[OBX-10,y],[OBX+OBW+10,y]]}}
  if(st.k==='p')return{l:[[OBX+30,CY],[OBX+OBW-30,CY]]};if(st.k==='c')return{c:[CX,CY,210,105]};
  if(st.k==='o')return{l:[[CX,CY],[CX+180,CY-90]]};
  return{p:st.id==='pit'?[CX-110,CY]:st.id==='trim'?[OBX+OBW-30,CY]:[CX,CY]}}
-function prepRow(rows,notes){if(!S.prepOn||!S.prepQ||!S.prepQ.length)return;const q=S.prepQ.reduce((a,b)=>a+b,0)/S.prepQ.length;rows.push(['Vorbereitung',q]);if(q<75)notes.push(tx(['Ungleich breite Streifen – die Füllung liegt dann nicht gleichmäßig in der Rolle.','Uneven strips – the filling won’t sit evenly in the roll.']))}
+function prepRow(rows,notes){if(!(S.prepOn||S.carPQ)||!S.prepQ||!S.prepQ.length)return;const q=S.prepQ.reduce((a,b)=>a+b,0)/S.prepQ.length;rows.push(['Vorbereitung',q]);if(q<75)notes.push(tx(['Ungleich breite Streifen – die Füllung liegt dann nicht gleichmäßig in der Rolle.','Uneven strips – the filling won’t sit evenly in the roll.']))}
 
 /* ================= Glossar ================= */
 const GLC=[['Grundlagen','Basics'],['Fisch & Meeresfrüchte','Fish & seafood'],['Rogen','Roe'],['Gemüse & Obst','Vegetables & fruit'],['Eingelegt & fermentiert','Pickled & fermented'],['Saucen & Würze','Sauces & seasoning'],['Knusprig','Crunchy'],['Beilagen','On the side']];
@@ -1830,6 +1832,8 @@ const ORI={T:[['Traditionell','Traditional'],['Gehört zum klassischen Repertoir
 const ORX=[[/^Sake /,['Lachs kam erst in den 1980er-Jahren ins Sushi – durch eine Kampagne norwegischer Lachszüchter in Japan.','Salmon only entered sushi in the 1980s – through a campaign by Norwegian salmon farmers in Japan.']],
  [/^g_/,['Das Gunkan („Kriegsschiff“) wurde in den 1940er-Jahren in Tokio erfunden, damit lose Beläge wie Rogen auf dem Reis halten.','The gunkan (“battleship”) was invented in Tokyo in the 1940s so loose toppings such as roe stay on the rice.']]];
 const ACH=[
+ {k:'cre1',n:['Eigene Handschrift','Signature style'],d:['Eine eigene Kreation speichern','Save a creation of your own'],y:60,p:()=>[G.car&&G.car.cre?Math.min(1,G.car.cre.length):0,1]},
+ {k:'cre5',n:['Kreativküche','Creative kitchen'],d:['5 eigene Kreationen','5 creations of your own'],y:150,p:()=>[G.car&&G.car.cre?G.car.cre.length:0,5]},
  {k:'sig1',n:['Hausspezialität','House speciality'],d:['Ein Signaturgericht im Laden','A signature dish in the shop'],y:60,p:()=>[G.car?sigCount():0,1]},
  {k:'sig10',n:['Signatur-Karte','Signature menu'],d:['10 Signaturgerichte','10 signature dishes'],y:200,p:()=>[G.car?sigCount():0,10]},
  {k:'br1',n:['Filialist','Chain owner'],d:['Eine Filiale eröffnen','Open a branch'],y:150,p:()=>[G.car&&G.car.branches?G.car.branches.length:0,1]},
@@ -1906,7 +1910,7 @@ function book(back){back=back||menu;const n=Object.keys(G.book).length;
  const card=(r,i)=>{const e=G.book[bkey(r)],im=IMG[bkey(r)];return`<button data-i="${i}" class="${e?'':'lock'}">${e&&im?`<img src="${im}" alt="">`:`<div class="ph">${e?'✓':'?'}</div>`}<b>${r.n}</b><small>${e?'★'.repeat(e.st)+'☆'.repeat(5-e.st):SUBS[r.s].n}</small></button>`};
  sheet(`<button class="x" id="cl">←</button><h2>${tx(['Sammelbuch','Collection book'])}</h2><p>${n}/${RECIPES.length} · ${tx(['Jedes Rezept, das du mit mindestens 3 Sternen schaffst, landet hier – im Rezeptmodus oder im Spielmodus.','Every recipe you make with at least 3 stars lands here – in recipe mode or game mode.'])}</p>
  <div class="bar" style="margin:8px 0"><i style="width:${n/RECIPES.length*100}%"></i></div>
- ${CATS.map(C=>`<p class="chap">${C.n}</p><div class="shopg bk">${RECIPES.map((r,i)=>SUBS[r.s].cat===C.k?card(r,i):'').join('')}</div>`).join('')}`);
+ ${CATS.map(C=>`<p class="chap">${C.n}</p><div class="shopg bk">${RECIPES.map((r,i)=>SUBS[r.s].cat===C.k?card(r,i):'').join('')}</div>`).join('')}${G.car&&G.car.cre&&G.car.cre.length?`<p class="chap">✨ ${tx(['Eigene Kreationen','Own creations'])}</p><div class="shopg">${G.car.cre.map(c=>{const im=IMG['cre:'+c.id];return`<div class="crc">${im?`<img src="${im}" alt="">`:'<div class="ph">✓</div>'}<b>${c.n}</b><small>${'★'.repeat(c.st)}${'☆'.repeat(5-c.st)}</small></div>`}).join('')}</div>`:''}`);
  $('#cl').onclick=back;
  document.querySelectorAll('.bk button').forEach(b=>b.onclick=()=>bookEntry(+b.dataset.i,back));
 }
@@ -2014,6 +2018,7 @@ function knifeRows(rows,notes){
 const CAR_LV=LV.findIndex(L=>L.n[0]==='Meisterprüfung');
 const carUnlocked=()=>BST(CAR_LV)>=4;
 G.car=Object.assign({day:0,menu:[],stars:[3,3,3,3,3],served:0,left:0,revenue:0,best:0},G.car||{});
+if(!G.car.ver||G.car.ver<2){G.car={ver:2,phase:'emp',emp:0,day:0,menu:[],stars:[3,3,3,3,3],served:0,left:0,revenue:0,best:0}}
 const SHIFT=360,SEATS=4;
 const CNAMES=['Aiko','Daichi','Emi','Haruto','Hana','Kaito','Mei','Ren','Sora','Yui','Takumi','Nao','Lena','Jonas','Mia','Paul','Sofia','Ben','Clara','Max'];
 const GTYPE=[{n:['Laufkundschaft','Walk-in'],p:240,tip:1},{n:['Büroangestellte','Office worker'],p:150,tip:1.4}];
@@ -2041,7 +2046,7 @@ const UPS=[
  {k:'stone',n:['Schleifstein-Set','Whetstone set'],y:200,d:['Jeder Schleifzug wirkt doppelt','Every sharpening stroke counts double']},
  {k:'steel',n:['Messer aus Blauem Stahl','Blue steel knife'],y:900,d:['Wird halb so schnell stumpf','Dulls half as fast']},
  {k:'chill',n:['Wasabi-Kühlschale','Wasabi chilling dish'],y:250,d:['Wasabi bleibt doppelt so lange frisch','Wasabi stays fresh twice as long']},
- {k:'fridge',n:['Vorbereitungs-Kühlschrank','Prep fridge'],y:400,d:['Vorbereitete Zutaten halten bis zur nächsten Schicht','Prepped ingredients last until the next shift']},
+ {k:'fridge',n:['Vorbereitungs-Kühlschrank','Prep fridge'],y:400,d:['Frische Ware hält eine Schicht länger','Fresh goods keep one shift longer']},
  {k:'bell',n:['Klingel am Tresen','Counter bell'],y:150,d:['Warnt, wenn ein Gast bald geht','Warns when a guest is about to leave']},
  {k:'fryer',lv:2,n:['Fritteuse','Fryer'],y:600,dev:1,d:['Schaltet frittierte Gerichte frei','Unlocks fried dishes']},
  {k:'torch',lv:1,n:['Brenner','Torch'],y:500,dev:1,d:['Schaltet geflämmte Gerichte frei','Unlocks seared dishes']},
@@ -2071,8 +2076,7 @@ const DUTY=[
  {k:'rice',r:1,n:['Reis kochen','Cook rice'],d:['Kocht vor der Schicht und kocht nach, wenn der Topf leer wird','Cooks before the shift and again when the pot runs low']},
  {k:'knife',r:2,n:['Messer schleifen','Sharpen the knife'],d:['Hält das Messer immer über 60 %','Keeps the knife above 60 %']},
  {k:'wasabi',r:2,n:['Wasabi reiben','Grate wasabi'],d:['Reibt frischen Wasabi, bevor er alt wird','Grates fresh wasabi before it goes stale']},
- {k:'prep',r:3,n:['Zutaten vorbereiten','Prep ingredients'],d:['Hält die Zutaten der Karte vorbereitet – der Schritt „Vorbereiten“ fällt weg','Keeps the menu’s ingredients prepped – the prep step is skipped']},
- {k:'slice',r:3,n:['Fisch schneiden','Slice fish'],d:['Schneidet die Scheiben für Nigiri auf den kleinen Teller','Cuts the nigiri slices onto the small tray']},
+ {k:'prep',r:3,n:['Ware vorbereiten','Prep the goods'],d:['Bereitet alles Eingekaufte vor – das Vorbereiten fällt für dich weg','Preps everything you bought – you can skip prepping']},
  {k:'mix',r:4,n:['Hacken & Anrühren','Chop & mix'],d:['Hackt Tatar und rührt Gunkan-Füllungen an','Chops tartare and mixes gunkan fillings']},
  {k:'fire',r:4,n:['Frittieren & Flämmen','Fry & sear'],d:['Frittiert Rollen und flämmt Toppings und Fisch','Fries rolls and sears toppings and fish']}];
 const QBASE=[70,78,88,92,95];
@@ -2080,18 +2084,18 @@ const sQ=st=>clamp(QBASE[st.r]+Math.round((Math.random()-.5)*8),40,100);
 const crewActive=()=>!!(GS&&GS.car&&GS.crew);
 function who(k){if(!crewActive())return null;const id=G.car.duty[k],d=DUTY.find(x=>x.k===k),st=G.car.staff.find(x=>x.id===id);return st&&st.r>=d.r?st:null}
 function crewSay(t){toast(t)}
-function freshPot(st){GS.pot={g:hasUp('pot')?1400:900,q:sQ(st)};G.st.pots=(G.st.pots||0)}
+function freshPot(st){if(!GS.emp){if(!invQty('reis')){crewSay(tx(['Kein Reis mehr im Lager','No rice left in stock']));return false}invTake('reis',1)}GS.pot={g:hasUp('pot')?1400:900,q:sQ(st)};G.st.pots=(G.st.pots||0)}
 function crewWork(){if(!crewActive())return false;let ch=false;
  const r=who('rice');if(r&&GS.pot.g<300&&GS.riceT==null){if(!GS.open){freshPot(r);ch=true}else{GS.riceT=40;crewSay(r.n+tx([' kocht neuen Reis',' is cooking new rice']));ch=true}}
  const k=who('knife');if(k&&G.knife<65){G.knife=Math.min(95,Math.max(G.knife,70+5*k.r));crewSay(k.n+tx([' hat das Messer geschliffen',' sharpened the knife']));ch=true}
- const w=who('wasabi');if(w&&GS.wsb&&(GS.wsb.n<=1||wsbAge()>WSB_FRESH*.75)){const gr=GRATERS[COS.grater];GS.wsb={n:gr[4],t:performance.now(),q:gr[5]};G.st.grates=(G.st.grates||0)+1;crewSay(w.n+tx([' hat frischen Wasabi gerieben',' grated fresh wasabi']));ch=true}
- const p=who('prep');if(p){let did=false;GS.menu.forEach(R=>(R.f||[]).forEach(t=>{if(PREP[t])while((GS.pool[t]||0)<6){GS.pool[t]=(GS.pool[t]||0)+3;did=true}}));if(did){GS.prepQ=sQ(p);ch=true;if(GS.open)crewSay(p.n+tx([' hat Zutaten vorbereitet',' prepped ingredients']))}}
+ const w=who('wasabi');if(w&&GS.wsb&&(GS.wsb.n<=1||wsbAge()>WSB_FRESH*.75)&&invQty('wurzel')){invTake('wurzel',1);const gr=GRATERS[COS.grater];GS.wsb={n:gr[4],t:performance.now(),q:gr[5]};G.st.grates=(G.st.grates||0)+1;crewSay(w.n+tx([' hat frischen Wasabi gerieben',' grated fresh wasabi']));ch=true}
+ const p=who('prep');if(p&&invPend().length){invPend().forEach(t=>G.car.inv.forEach(b=>{if(b.t===t&&b.pend){b.pend=false;b.q=sQ(p)}}));ch=true;crewSay(p.n+tx([' hat die Ware vorbereitet',' prepped the goods']))}
  return ch}
 function crewTick(s){if(GS.riceT!=null){GS.riceT-=s;if(GS.riceT<=0){const r=who('rice')||G.car.staff[0];GS.riceT=null;if(r){freshPot(r);crewSay(tx(['Neuer Reis ist fertig','Fresh rice is ready']));carRefresh()}}}}
-function crewPhase(){if(!S.game||!S.game.car||S.game.carPrep||!crewActive())return;const k=K(),key=S.phase+'/'+S.made.length;if(S.crewKey===key)return;S.crewKey=key;
+function crewPhase(){if(!S.game||!S.game.car||S.game.carPrep||(!crewActive()&&!S.game.preS))return;const k=K(),key=S.phase+'/'+S.made.length;if(S.crewKey===key)return;S.crewKey=key;
  const Rc=S.recipe||S.show,go=(st,msg)=>{crewSay(st.n+msg);S.cache.clear();renderTools();updateUI();dirty=true;setTimeout(()=>{if(K()===k&&!S.mini)$('#next').click()},700)};let st;
  if(k==='plate'&&(st=who('tea'))){const has=new Set(S.plate.map(o=>o.k));if(!has.has('ingwer'))addGar('ingwer');if(!has.has('soja'))addGar('soja');if(!has.has('wasabi')&&!noWasabi()&&(!wsbOn()||GS.wsb.n>0))addGar('wasabi');crewSay(st.n+tx([' richtet die Beilagen an',' adds the sides']));dirty=true}
- else if(k==='slice'&&batch()&&(st=who('slice'))){let n=0,nd;while((nd=needCut()).length&&S.tray.length<TMAX&&n<12){addSlice(nd[0],sQ(st));n++}if(n)go(st,tx([' hat den Fisch geschnitten',' sliced the fish']))}
+ else if(k==='slice'&&batch()&&S.game.preS){let n=0,nd;while((nd=needCut()).length&&S.tray.length<TMAX&&n<12){addSlice(nd[0],S.game.preS[nd[0]]||85);n++}if(n){crewSay(tx(['Die Scheiben sind schon geschnitten','The slices are already cut']));S.cache.clear();renderTools();updateUI();dirty=true;setTimeout(()=>{if(K()===k&&!S.mini)$('#next').click()},700)}}
  else if(k==='chop'&&(st=who('mix'))){S.chopF=Rc&&Rc.o&&/salmon|sake/.test(Rc.o[0].t)?'lachs':'thunfisch';S.chop=12+Math.round(Math.random()*8);go(st,tx([' hat den Fisch gehackt',' chopped the fish']))}
  else if(k==='mix'&&(st=who('mix'))){if(S.sub==='g_tatar')S.mixMayo=Rc&&Rc.o&&/spicy/.test(Rc.o[0].t)?1:0;else{const want=Rc&&Rc.o?Object.keys(SALB).find(b=>SALB[b][1]===Rc.o[0].t):'surimi';S.mixB=want||'surimi';S.mixMayo=S.mixB==='wakame'?0:2}S.stir=1;go(st,tx([' hat die Füllung angerührt',' mixed the filling']))}
  else if(k==='fry'&&(st=who('fire'))){const D=SUBS[S.sub];if(D.fry===1||(Rc&&Rc.fry)){Object.assign(S.fry,{batter:true,panko:!!(Rc&&Rc.panko),on:false,d:.55+Math.random()*.3});go(st,tx([' hat die Rolle frittiert',' fried the roll']))}}
@@ -2099,7 +2103,7 @@ function crewPhase(){if(!S.game||!S.game.car||S.game.carPrep||!crewActive())retu
  else if(k==='ntorch'&&(st=who('fire'))&&S.cur){S.cur.burn=.5+Math.random()*.4;go(st,tx([' hat den Fisch geflämmt',' seared the fish']))}}
 function carStaff(){const C=G.car,dot=st=>`${tx(SRANK[st.r])}`;
  sheet(`<button class="x" id="cl">←</button><h2>${tx(['Personal','Staff'])}</h2><p>${G.tips} ¥ · ${C.staff.length}/${staffMax()} · ${tx(['Löhne','Wages'])} ${C.staff.reduce((a,x)=>a+WAGE[x.r],0)} ¥ ${tx(['pro Schicht','per shift'])}</p>
- ${C.debt?`<p style="color:#d2412c">${tx(['Solange Miete oder Lohn offen ist, arbeitet dein Team nicht mit.','While rent or wages are owed, your team doesn’t work.'])}</p>`:''}
+ ${C.debt>150?`<p style="color:#d2412c">${tx(['Bei mehr als 150 ¥ Schulden arbeitet dein Team nicht mit.','With more than 150 ¥ of debt, your team doesn’t work.'])}</p>`:''}
  <div class="achl">${C.staff.map(st=>`<div class="ach ok"><i>${st.r+1}</i><div><b>${st.n} · ${dot(st)}</b><small>${tx(['Lohn','Wage'])} ${WAGE[st.r]} ¥${st.r<4?` · ${st.sh}/${NEEDSH[st.r]} ${tx(['Schichten bis','shifts to'])} ${tx(SRANK[st.r+1])}`:''}</small></div>${st.r<4?(st.r>=RCAP[lvl()]?`<small style="max-width:90px">🔒 ${tx(SRANK[st.r+1])} ${tx(['ab Stufe','from level'])} ${RCAP.indexOf(st.r+1)+1}</small>`:`<button class="bt s" data-tr="${st.id}" ${G.tips<TRAIN[st.r]?'disabled':''}>${tx(['Schulung','Training'])} ${TRAIN[st.r]} ¥</button>`):''}${st.r>=4&&lvl()>=7?`<button class="bt s" data-br="${st.id}" ${G.tips<BRCOST()?'disabled':''}>${tx(['Filiale','Branch'])} ${BRCOST()} ¥</button>`:''}<button class="bt s danger" data-fi="${st.id}">✕</button></div>`).join('')||`<p><small>${tx(['Noch niemand eingestellt. Neue Leute fangen als Aushilfe an und lernen mit jeder Schicht dazu.','Nobody hired yet. New people start as helpers and learn with every shift.'])}</small></p>`}</div>
  ${C.staff.length<staffMax()?`<div class="acts"><button class="bt p" id="hire">${tx(['Jemanden einstellen','Hire someone'])} (${tx(['Lohn ab','wage from'])} ${WAGE[0]} ¥)</button></div>`:''}
  <p class="chap">${tx(['Wer macht was?','Who does what?'])}</p>
@@ -2114,7 +2118,7 @@ function promote(st){if(st.r>=4)return;st.r++;st.sh=0;DUTY.filter(d=>d.r===st.r&
 
 /* ---------- Etappe C1: Ruf, Gästetypen, Ladenstufen ---------- */
 const STG=[
- {n:['Imbiss','Snack bar'],rep:0,h:0,u:['Start: 4 Plätze, Aushilfen','Start: 4 seats, helpers']},
+ {n:['Sushi-Stand','Sushi stall'],rep:0,h:0,u:['Eigener Stand: 4 Plätze, Aushilfen','Your own stall: 4 seats, helpers']},
  {n:['Nachbarschaftsladen','Neighbourhood shop'],rep:0,h:30,u:['Lehrling, Brenner','Apprentice, torch']},
  {n:['Sushi-Bar','Sushi bar'],rep:2.5,h:80,u:['Fritteuse, Familien','Fryer, families']},
  {n:['Sushi-Ya','Sushi-ya'],rep:3,h:150,u:['Wakiita, Stammgäste','Wakiita, regulars']},
@@ -2137,13 +2141,14 @@ function stageTip(){return lvl()>=9?1.2:lvl()>=8?1.1:1}
 function spawnGuest(){const rep=carRep(),L=lvl(),seated=GS.guests.filter(g=>(g.st==='wait'||g.st==='cook')&&!g.table).length,free=seats()-seated,pf=Math.max(.8,1.15-.07*Math.max(0,rep-2))*(who('tea')?1.2:1),wch=.2+.06*rep;
  const rnd0=a=>a[Math.floor(Math.random()*a.length)],menu=GS.menu.filter(servable),sea=menu.filter(inSeason),rnd=a=>a===menu&&sea.length&&Math.random()<.35?rnd0(sea):rnd0(a),name=()=>CNAMES[(G.car.day*7+GS.guests.length)%CNAMES.length];
  if(!menu.length)return;
+ if(!GS.emp&&Math.random()<Math.min(.18,Math.max(.03,.03+.1*(rep-3)))&&surPossible()){const pp=GT.sur.p*pf;GS.guests.push({id:GS.guests.length,pat:pp,max:pp,st:'wait',name:name(),rec:menu[0],w:[],type:GT.sur,sur:true,alias:tx(['„Überrasch mich!“','“Surprise me!”']),cons:surCons(rep)});toast(tx(['Ein Gast möchte überrascht werden!','A guest wants to be surprised!']));return}
  const pool=[['walk',40],['office',30]];if(L>=2&&rep>=2&&free>=3)pool.push(['fam',12]);if(L>=3&&rep>=3&&menu.some(r=>r.f))pool.push(['reg',15]);if(L>=4&&rep>=3.5)pool.push(['gour',tunaOn()?35:10]);if(L>=6&&rep>=4&&!GS.critic)pool.push(['crit',5]);
  let x=Math.random()*pool.reduce((a,p)=>a+p[1],0),k='walk';for(const p of pool){if((x-=p[1])<0){k=p[0];break}}
  const add=o=>{const ty=o.type,pp=ty.p*pf;GS.guests.push(Object.assign({id:GS.guests.length,pat:pp,max:pp,st:'wait'},o))};
  if(k==='fam'){const fn=rnd(FAMN),gid='f'+GS.guests.length,who3=[['Vater','Dad'],['Mutter','Mum'],['Kind','Kid']];who3.forEach((w,i)=>{const r=rnd(menu);add({name:fn+' ('+tx(w)+')',rec:r,w:i===2?[WS.nw]:carWish(r,wch),type:GT.fam,gid})});toast(tx(['Familie ','The '])+fn+tx([' kommt herein',' family comes in']));return}
  if(k==='reg'){const C=G.car,rolls=menu.filter(r=>r.f);let R=C.regs.filter(g=>rolls.some(r=>bkey(r)===g.k)&&!GS.guests.some(x=>x.reg===g&&(x.st==='wait'||x.st==='cook')));let g;
   if(R.length&&(Math.random()<.75||C.regs.length>=6))g=rnd(R);else if(C.regs.length<6){const used=new Set(C.regs.map(x=>x.n)),nm=CNAMES.filter(n=>!used.has(n));g={n:rnd(nm),k:bkey(rnd(rolls)),v:0};C.regs.push(g)}else g=null;
-  if(g){const r=RECIPES.find(x=>bkey(x)===g.k);add({name:g.n,rec:r,w:[],type:GT.reg,reg:g,alias:g.v>=2?tx(['„Wie immer!“','“The usual!”']):null});toast(g.n+(g.v?tx([' ist wieder da',' is back']):tx([' kommt zum ersten Mal',' comes for the first time'])));return}k='walk'}
+  if(g){const r=recByKey(g.k);add({name:g.n,rec:r,w:[],type:GT.reg,reg:g,alias:g.v>=2?tx(['„Wie immer!“','“The usual!”']):null});toast(g.n+(g.v?tx([' ist wieder da',' is back']):tx([' kommt zum ersten Mal',' comes for the first time'])));return}k='walk'}
  if(k==='gour'){const tor=menu.filter(r=>tunaOn()&&rKeys(r).includes('toro')),prem=tor.length?tor:menu.filter(r=>premCost(r)>0),r=prem.length?rnd(prem):menu.slice().sort((a,b)=>(b.l||1)-(a.l||1))[0];add({name:name(),rec:r,w:carWish(r,wch),type:GT.gour});toast(tx(['Ein Feinschmecker nimmt Platz','A gourmet takes a seat']));return}
  if(k==='crit'){GS.critic=true;const r=rnd(menu);add({name:name(),rec:r,w:carWish(r,wch),type:GT.crit,critic:true});toast(tx(['Neuer Gast','New guest']));return}
  const r=rnd(menu);add({name:name(),rec:r,w:carWish(r,wch),type:GT[k]});toast(tx(['Neuer Gast','New guest']))}
@@ -2151,13 +2156,7 @@ function stageBox(){const C=G.car,i=lvl(),N=STG[i+1];
  return`<div class="pot"><b>${tx(['Stufe','Level'])} ${i+1} · ${stgName(i)}</b>${i>=9?' · '+tx(['Titel: Shokunin','Title: Shokunin']):''}${N?`<div style="margin-top:6px"><small>${tx(['Nächste Stufe','Next level'])}: ${stgName(i+1)} – ${tx(['Ruf','reputation'])} ${N.rep.toFixed(1)} ★ (${tx(['jetzt','now'])} ${carRep().toFixed(1)}) · ${N.h} ${tx(['zufriedene Gäste','happy guests'])} (${tx(['jetzt','now'])} ${C.happy})</small></div><div class="bar"><i style="width:${Math.round(Math.min(1,C.happy/N.h)*100)}%"></i></div><small>${tx(['Schaltet frei','Unlocks'])}: ${tx(N.u)}</small>`:''}</div>`}
 
 /* ---------- Etappe C2: Ereignisse, Einkauf, Saison ---------- */
-G.car.stock=G.car.stock||{};
-const PNAME={toro:['Toro','Toro'],uni:['Uni','Uni'],ikura:['Ikura','Ikura'],engawa:['Engawa','Engawa'],trueffelmayo:['Trüffelmayo','Truffle mayo']};
-function needP(r){const o={};(r.f||[]).concat(r.t||[]).forEach(t=>{if(PREM[t])o[t]=(o[t]||0)+1});(r.o||[]).forEach(x=>{if(PREM[x.t])o[x.t]=(o[x.t]||0)+(x.n||1)});return o}
-const stockOf=t=>{const a=G.car.stock[t]||[0,0];return a[0]+a[1]};
 const tunaOn=()=>!!(GS&&GS.tuna);
-const hasStock=r=>Object.entries(needP(r)).every(([t,n])=>(t==='toro'&&tunaOn())||stockOf(t)>=n);
-function useStock(r){Object.entries(needP(r)).forEach(([t,n])=>{if(t==='toro'&&tunaOn())return;const a=G.car.stock[t]||[0,0];const o=Math.min(a[1],n);a[1]-=o;a[0]-=n-o;G.car.stock[t]=a})}
 const SEASONS=[
  {n:['Setsubun','Setsubun'],i:'👹',d:['Ehomaki und Futomaki','Ehomaki and futomaki'],f:r=>r.s==='futo'},
  {n:['Kirschblüte','Cherry blossom'],i:'🌸',d:['Sakura-Denbu und Tai','Sakura denbu and sea bream'],f:r=>rKeys(r).some(t=>t==='sakuradenbu'||t==='tai')},
@@ -2166,7 +2165,7 @@ const SEASONS=[
 const seasonOn=()=>lvl()>=6,season=()=>seasonOn()?SEASONS[Math.floor(G.car.day/5)%4]:null;
 const inSeason=r=>{const S2=season();return!!(S2&&r&&S2.f(r))};
 const EVN={wedding:{n:['Hochzeitsgesellschaft','Wedding party'],d:['Ein großer Tisch mit 6 Gerichten von deiner Karte. Alle fertig = Festpreis-Bonus.','A big table with 6 dishes from your menu. All done = banquet bonus.']},
- shortage:{n:['Lieferausfall','Delivery failure'],d:['Heute fehlt eine Fischsorte – Gerichte damit können nicht auf die Karte.','One kind of fish is missing today – dishes with it can’t go on the menu.']},
+ shortage:{n:['Lieferausfall','Delivery failure'],d:['Der Händler hat heute eine Fischsorte nicht – du kannst sie nicht einkaufen.','The supplier is out of one kind of fish today – you can’t buy it.']},
  power:{n:['Stromausfall','Power cut'],d:['Fritteuse und Ofen fallen in der ersten Hälfte der Schicht aus.','The fryer and oven are down for the first half of the shift.']},
  omakase:{n:['Omakase für 4','Omakase for 4'],d:['Vier Gänge, du wählst. Bewertet werden Vielfalt und die Reihenfolge von leicht nach schwer.','Four courses, your choice. Variety and a light-to-rich order are rewarded.']}};
 const SHORTF=['lachs','thunfisch','ebi','unagi'];
@@ -2181,9 +2180,6 @@ function evBox(){const C=G.car,e=dayEvent(),S2=season();let h='';
  if(S2)h+=`<div class="pot"><b>${S2.i} ${tx(['Saisonwoche','Season week'])}: ${tx(S2.n)}</b><div><small>${tx(S2.d)} · ${tx(['doppeltes Trinkgeld','double tips'])} · ${tx(['noch','for'])} ${5-C.day%5} ${tx(['Schicht(en)','more shift(s)'])}</small></div></div>`;
  if(e.k)h+=`<div class="pot" style="border:2px solid #d2412c"><b>${tx(['Heute','Today'])}: ${tx(EVN[e.k].n)}${e.fish?' – '+ING[e.fish].n:''}</b><div><small>${tx(EVN[e.k].d)}</small></div></div>`;
  else if(lvl()>=5)h+=`<p><small>${tx(['Nächstes Ereignis in','Next event in'])} ${(2-C.day%3+3)%3||3} ${tx(['Schicht(en)','shift(s)'])}</small></p>`;return h}
-function buyBox(){const need=new Set();GS.menu.forEach(r=>Object.keys(needP(r)).forEach(t=>{if(!(t==='toro'&&GS.tuna))need.add(t)}));if(!need.size)return'';
- return`<div class="pot"><b>${tx(['Einkauf Premium','Premium shopping'])}</b><div><small>${tx(['Hält 2 Schichten, danach verdirbt es. Alle anderen Zutaten sind frei.','Keeps for 2 shifts, then it spoils. All other ingredients are free.'])}</small></div>${[...need].map(t=>{const a=G.car.stock[t]||[0,0],pr=PREM[t]*5;return`<div style="display:flex;align-items:center;gap:8px;margin-top:6px"><span style="flex:1">${tx(PNAME[t])}: <b>${a[0]+a[1]}</b>${a[1]?` <small>(${a[1]} ${tx(['nur noch heute','today only'])})</small>`:''}</span><button class="bt s" data-buy="${t}" ${G.tips<pr?'disabled':''}>+5 · ${pr} ¥</button></div>`}).join('')}</div>`}
-function bindBuy(){document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const t=b.dataset.buy,pr=PREM[t]*5;if(G.tips<pr)return;G.tips-=pr;GS.buy=(GS.buy||0)+pr;const a=G.car.stock[t]||[0,0];a[0]+=5;G.car.stock[t]=a;saveG();hub()})}
 function spawnTable(k){const menu=GS.menu.filter(servable);if(!menu.length)return;const gid=k[0]+GS.guests.length,rnd=a=>a[Math.floor(Math.random()*a.length)];
  if(k==='wedding'){for(let i=0;i<6;i++){const r=rnd(menu),pp=600;GS.guests.push({id:GS.guests.length,name:tx(['Hochzeit','Wedding'])+' '+(i+1)+'/6',rec:r,w:[],type:{k:'wed',n:['Hochzeitstisch','Wedding table'],p:pp,tip:1.5},pat:pp,max:pp,st:'wait',gid,table:true})}toast(tx(['Die Hochzeitsgesellschaft ist da!','The wedding party has arrived!']))}
  else{for(let i=0;i<4;i++){const pp=520;GS.guests.push({id:GS.guests.length,name:'Omakase '+(i+1)+'/4',rec:menu[0],oma:true,alias:tx(['du wählst','your choice']),w:[],type:{k:'oma',n:['Omakase','Omakase'],p:pp,tip:1.5},pat:pp,max:pp,st:'wait',gid,table:true})}toast(tx(['Omakase-Gäste nehmen Platz – sie überlassen dir die Wahl.','Omakase guests take their seats – they leave the choice to you.']))}
@@ -2240,42 +2236,205 @@ function auction(){const C=G.car,rv=[['Ōmori-Sushi',0],['Hotel Kaiseki',0],['Gi
 const BRCOST=()=>5000*(1+G.car.branches.length);
 function openBranch(st){const C=G.car;if(G.tips<BRCOST())return;G.tips-=BRCOST();C.staff=C.staff.filter(x=>x!==st);Object.keys(C.duty).forEach(k=>{if(C.duty[k]===st.id)delete C.duty[k]});C.branches.push({n:st.n,age:0});saveG();checkAch();toast(tx(['Filiale eröffnet: Sushi ','Branch opened: Sushi '])+st.n)}
 const branchIncome=b=>80+12*Math.min(10,b.age);
+/* ---------- Etappe D: Angestellt, Stand, Einkauf & Vorbereitung ---------- */
+const EMPW=40,STAND=200,EMPMIN=2,BOSS=['Meister Tanaka','Master Tanaka'];
+const isEmp=()=>G.car.phase==='emp';
+G.car.inv=G.car.inv||[];
+const BASIC={reis:{n:['Reis & Essig','Rice & vinegar'],u:['1 Topf','1 pot'],p:1,y:8},nori:{n:['Nori','Nori'],u:['10 Blatt','10 sheets'],p:10,y:5},wurzel:{n:['Wasabi-Wurzel','Wasabi root'],u:['1 Wurzel','1 root'],p:1,y:5},ingwer:{n:['Gari','Gari'],u:['10 Portionen','10 portions'],p:10,y:3},soja:{n:['Sojasoße','Soy sauce'],u:['20 Portionen','20 portions'],p:20,y:3}};
+const MIXSRC=t=>{const b=Object.keys(SALB).find(k=>SALB[k][1]===t);if(b)return b;if(/salmon|sake/.test(t))return'lachs';if(/tuna|negitoro/.test(t))return'thunfisch';return t};
+function invName(t){if(BASIC[t])return tx(BASIC[t].n);if(SALB[t]&&!ING[t])return SALB[t][0];return(ING[t]&&ING[t].n)||NIG[t]||GUN[t]||(TOP[t]&&TOP[t].n)||SG[t]||COAT[t]||t}
+const isFishInv=t=>FISHY.has(t)||(!!NIG[t]&&!NOSLICE[t]&&t!=='tamago');
+const DRY=new Set(['reis','nori','ingwer','soja','wurzel','sesam','roestzw','tenkasu','inari','dose','mayo','japanmayo','teriyaki','unagisauce','trueffelmayo','sosse','sakuradenbu']);
+function invCat(t){if(BASIC[t])return'basic';if(isFishInv(t))return'fish';if(PREP[t]||NIG[t]||ING[t])return'veg';return'top'}
+const needPrepInv=t=>!!(PREP[t]||(NIG[t]&&!NOSLICE[t]));
+const PS=t=>PREP[t]||[STRIPS];
+const PPR={thunfisch:3,unagi:3,hotate:3,amaebi:3,hamachi:3,tai:3,tako:3};
+function packOf(t){if(BASIC[t])return{n:BASIC[t].p,y:BASIC[t].y};const c=invCat(t),per=PREM[t]||PPR[t]||(c==='fish'?2:1),n=PREM[t]?5:c==='fish'?8:c==='veg'?6:10;return{n,y:Math.max(2,Math.round(per*n*(c==='top'&&!PREM[t]?.5:1)))}}
+function expOf(t){if(DRY.has(t))return 1e9;const d=G.car.day+(hasUp('fridge')?1:0);return isFishInv(t)?d+1:d+1+(Math.random()<.5?1:0)}
+const invQty=t=>G.car.inv.filter(b=>b.t===t&&!b.pend).reduce((a,b)=>a+b.n,0);
+const invPend=()=>[...new Set(G.car.inv.filter(b=>b.pend).map(b=>b.t))];
+function invTake(t,n){const qs=[];G.car.inv.filter(b=>b.t===t&&!b.pend).sort((a,b)=>a.exp-b.exp).forEach(b=>{const k=Math.min(b.n,n);if(k>0){b.n-=k;n-=k;if(b.q!=null)qs.push(b.q)}});G.car.inv=G.car.inv.filter(b=>b.n>0);return qs}
+function useOf(r){const o={},add=(t,n)=>{o[t]=(o[t]||0)+(n||1)},D=SUBS[r.s];
+ if(D.ph.includes('nori')||D.band||D.base==='gunkan')add('nori');add('ingwer');add('soja');
+ (r.f||[]).forEach(t=>add(t));(r.t||[]).forEach(t=>add(t));if(r.c)add(r.c);
+ (r.o||[]).forEach(x=>add(D.ph.includes('mix')||D.ph.includes('chop')?MIXSRC(x.t):x.t,x.n||1));
+ if(tunaOn())delete o.toro;return o}
+const hasStock=r=>!!(GS&&GS.emp)||Object.entries(useOf(r)).every(([t,n])=>invQty(t)>=n);
+function useStock(r){const pq={},all=[];if(GS&&GS.emp)return{pq,all};Object.entries(useOf(r)).forEach(([t,n])=>{const q=invTake(t,n);if(needPrepInv(t)&&q.length){const a=q.reduce((x,y)=>x+y,0)/q.length;pq[t]=a;all.push(a)}});return{pq,all}}
+const dishesLeft=r=>{if(GS&&GS.emp)return 99;return Math.min(...Object.entries(useOf(r)).map(([t,n])=>Math.floor(invQty(t)/n)))};
+const missingFor=r=>Object.entries(useOf(r)).filter(([t,n])=>invQty(t)<n).map(([t])=>invName(t));
+const shopCand=()=>carCandidates().filter(r=>r.s!=='reis').concat(G.car.cre||[]);
+/* Angestellt */
+function empHome(){const C=G.car,ok=C.emp>=EMPMIN,can=ok&&G.tips>=STAND;
+ sheet(`<button class="x" id="cl">←</button><h2>${tx(['Angestellt bei ','Working for '])}${tx(BOSS)}</h2>
+ <p>${tx(['Noch hast du keinen eigenen Laden. Du stehst am Tresen von Meister Tanaka: Er kauft ein, bereitet vor und legt die Karte fest – du machst die Sushi. Pro Schicht gibt es ','You don’t have a shop of your own yet. You work at Master Tanaka’s counter: he does the shopping, the prep and the menu – you make the sushi. Each shift pays '])}${EMPW} ¥ ${tx(['Lohn plus dein Trinkgeld.','in wages plus your tips.'])}</p>
+ <p>${tx(['Schichten','Shifts'])}: ${C.emp} · ${G.tips} ¥</p>
+ <div class="pot" style="border:2px solid #24365a"><b>🏮 ${tx(['Eigener Sushi-Stand','Your own sushi stall'])} · ${STAND} ¥</b><div><small>${tx(['Ein kleiner Stand mit 4 Plätzen. Ab dann kaufst du selbst ein, bereitest alles vor und legst deine Karte fest.','A small stall with 4 seats. From then on you do your own shopping, prep everything and set your own menu.'])}</small></div>${ok?'':`<div><small>${tx(['Meister Tanaka lässt dich nach ','Master Tanaka lets you go after '])}${EMPMIN} ${tx(['Schichten gehen','shifts'])} (${C.emp}/${EMPMIN}).</small></div>`}<button class="bt ${can?'p':'s'}" id="stand" ${can?'':'disabled'} data-why="${ok?tx(['Dafür fehlt noch Geld.','You need more money for that.']):tx(['Erst noch ein paar Schichten bei Meister Tanaka.','A few more shifts with Master Tanaka first.'])}">${tx(['Stand kaufen','Buy the stall'])}</button></div>
+ <div class="acts"><button class="bt p" id="go">${tx(['Schicht beginnen','Start the shift'])}</button></div>`);
+ $('#cl').onclick=menu;$('#go').onclick=carStart;$('#stand').onclick=()=>{if(!can)return;G.tips-=STAND;C.phase='own';C.stars=[3,3,3,3,3];C.happy=0;C.lvl=0;C.day=0;C.inv=[];saveG();
+  sheet(`<h2>🏮 ${tx(['Dein eigener Stand!','Your own stall!'])}</h2><p>${tx(['Ab jetzt beginnt jeder Tag mit Einkauf und Vorbereitung: Kauf ein, was du brauchst, bereite alles vor, leg die Karte fest – dann öffnest du.','From now on every day starts with shopping and prep: buy what you need, prep it all, set the menu – then open up.'])}</p><div class="acts"><button class="bt p" id="ok">${tx(['Los geht’s','Let’s go'])}</button></div>`);$('#ok').onclick=carHome}}
+/* Einkauf */
+let CART={};
+function carShop(){const C=G.car,cand=shopCand().filter(r=>needDev(r).every(hasUp)),keys=new Set(Object.keys(BASIC));cand.forEach(r=>Object.keys(useOf(r)).forEach(t=>keys.add(t)));
+ const uses=t=>cand.filter(r=>useOf(r)[t]).map(r=>r.n),short=C.ev&&C.ev.day===C.day&&C.ev.k==='shortage'?C.ev.fish:null;
+ const total=Object.entries(CART).reduce((a,[t,n])=>a+packOf(t).y*n,0),credit=Math.max(40,150-C.debt),budget=G.tips+credit;
+ const grp=[['basic',['Grundbedarf','Basics']],['fish',['Fisch & Meeresfrüchte','Fish & seafood']],['veg',['Gemüse, Obst & Co.','Vegetables, fruit & more']],['top',['Toppings, Soßen & Rogen','Toppings, sauces & roe']]];
+ const row=t=>{const pk=packOf(t),have=invQty(t),exp=G.car.inv.filter(b=>b.t===t&&!b.pend&&b.exp<=C.day).reduce((a,b)=>a+b.n,0),n=CART[t]||0,blk=t===short,u=uses(t);
+  return`<div class="duty"><div><b>${invName(t)}</b><small>${tx(['Lager','In stock'])}: ${have}${exp?` (${exp} ${tx(['nur noch heute','today only'])})`:''} · ${BASIC[t]?tx(BASIC[t].u):pk.n+' '+tx(['Port.','port.'])} = ${pk.y} ¥${needPrepInv(t)?' · ✂':''}${blk?' · 🚫 '+tx(['Lieferausfall','Delivery failure']):''}${u.length&&!BASIC[t]?'<br>'+tx(['für','for'])+' '+u.slice(0,3).join(', ')+(u.length>3?' …':''):''}</small></div><div style="display:flex;align-items:center;gap:6px;justify-content:flex-end"><button class="bt s" data-m="${t}" ${n?'':'disabled'}>−</button><b style="min-width:18px;text-align:center">${n}</b><button class="bt s" data-p="${t}" ${blk||total+pk.y>budget?'disabled':''} data-why="${blk?tx(['Heute nicht lieferbar.','Not available today.']):tx(['Dafür reicht das Geld nicht.','Not enough money.'])}">+</button></div></div>`};
+ sheet(`<button class="x" id="cl">←</button><h2>🛒 ${tx(['Einkauf','Shopping'])} · ${tx(['Tag','Day'])} ${C.day+1}</h2><p>${tx(['Kauf in Packungen. Fisch hält 2 Schichten, Gemüse und Co. manchmal 3, Trockenes bleibt. Alles mit ✂ bereitest du vor dem Öffnen vor. Kaufen geht auch auf Kredit, bis 150 ¥.','Buy in packs. Fish keeps 2 shifts, vegetables and the like sometimes 3, dry goods keep. Everything marked ✂ gets prepped before opening. You can buy on credit up to 150 ¥.'])}</p>${evBox()}
+ ${grp.map(([c,n])=>{const ks=[...keys].filter(t=>invCat(t)===c).sort((a,b)=>invName(a).localeCompare(invName(b)));return ks.length?`<p class="chap">${tx(n)}</p>${ks.map(row).join('')}`:''}).join('')}
+ <div class="pot" style="position:sticky;bottom:0;display:flex;align-items:center;gap:8px;padding:8px 10px;box-shadow:0 -4px 12px rgba(0,0,0,.12)"><div style="flex:1"><b>${total} ¥</b><br><small>${tx(['Geld','Money'])}: ${G.tips} ¥${total>G.tips?' · '+tx(['Rest auf Kredit','rest on credit']):''}</small></div><button class="bt s" id="bk">←</button><button class="bt p" id="buy">${total?tx(['Kaufen','Buy']):tx(['Weiter','Continue'])}</button></div>`);
+ $('#cl').onclick=$('#bk').onclick=()=>{carHome()};
+ document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{CART[b.dataset.p]=(CART[b.dataset.p]||0)+1;const y=$('#sheet').scrollTop;carShop();$('#sheet').scrollTop=y});
+ document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const t=b.dataset.m;CART[t]=Math.max(0,(CART[t]||0)-1);if(!CART[t])delete CART[t];const y=$('#sheet').scrollTop;carShop();$('#sheet').scrollTop=y});
+ $('#buy').onclick=()=>{const paid=Math.min(G.tips,total);G.tips-=paid;C.debt+=total-paid;Object.entries(CART).forEach(([t,n])=>{const pk=packOf(t),p=needPrepInv(t);C.inv.push({t,n:pk.n*n,q:p?null:null,pend:p,exp:expOf(t)})});C.bought=(C.bought||0)+total;const tot=total;CART={};saveG();carStart();GS.buy=tot}}
+/* Karte festlegen */
+function carMenuSel(){const C=G.car,cand=shopCand(),avail=r=>needDev(r).every(hasUp);let sel=C.menu.filter(k=>{const r=cand.find(x=>bkey(x)===k);return r&&avail(r)&&dishesLeft(r)>0}).slice(0,menuMax());
+ const draw=()=>{sheet(`<button class="x" id="cl">←</button><h2>${tx(['Karte für heute','Today’s menu'])} (${sel.length}/${menuMax()})</h2><p>${tx(['Nur was du vorrätig hast, kann auf die Karte. Die Zahl zeigt, wie oft das Gericht mit deinem Lager machbar ist.','Only what you have in stock can go on the menu. The number shows how many times the dish can be made from your stock.'])}</p>
+  <div class="shopg">${cand.map(r=>{const k=bkey(r),miss=needDev(r).filter(d=>!hasUp(d)),n=miss.length?0:dishesLeft(r),on=sel.includes(k);const why=miss.length?tx(['Dafür brauchst du: ','You need: '])+miss.map(d=>tx(UPS.find(u=>u.k===d).n)).join(', '):tx(['Es fehlt: ','Missing: '])+missingFor(r).join(', ');
+   return`<button data-k="${k}" class="${on?'on':''}" ${n?'':`disabled data-why="${why}"`}><b>${isSig(r)?'⭐ ':''}${inSeason(r)?season().i+' ':''}${r.n}</b><small>${SUBS[r.s].n} · ${price(r)} ¥ · ${n?n+'×':miss.length?'🔒':tx(['fehlt','missing'])}</small></button>`}).sort((a,b)=>(b.includes('disabled')?0:1)-(a.includes('disabled')?0:1)).join('')}</div>
+  <div class="acts"><button class="bt s" id="bk">${tx(['Zurück','Back'])}</button><button class="bt p" id="open" ${sel.length?'':'disabled'} data-why="${tx(['Wähle mindestens ein Gericht.','Choose at least one dish.'])}">${tx(['Laden öffnen','Open the shop'])}</button></div>`);
+  $('#cl').onclick=$('#bk').onclick=hub;
+  document.querySelectorAll('.shopg button[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,i=sel.indexOf(k);if(i>=0)sel.splice(i,1);else if(sel.length<menuMax())sel.push(k);else notice(tx(['Mehr Gerichte passen nicht auf die Karte – mehr Plätze am Tresen erlauben eine größere Karte.','No more room on the menu – more counter seats allow a bigger menu.']));draw()});
+  $('#open').onclick=()=>{if(!sel.length)return;C.menu=sel.slice();GS.menu=sel.map(k=>recByKey(k));GS.open=true;GS.next=4;saveG();hub()}};
+ draw()}
+function carPrepFinish(t,q){const C=G.car;C.inv.forEach(b=>{if(b.t===t&&b.pend){b.pend=false;b.q=q}});saveG();S.game=null;fresh('chu',null);hub()}
+
+/* ---------- Eigene Kreationen: „Überrasch mich!“ ---------- */
+G.car.cre=G.car.cre||[];G.car.creId=G.car.creId||0;
+GT.sur={k:'sur',n:['Überrasch mich','Surprise me'],p:330,tip:1.6};
+const RAW=new Set(['lachs','thunfisch','toro','hamachi','saba','hotate','ikura','tobiko','tai','amaebi','ika','engawa','uni']);
+const EBI=new Set(['ebi','ebitempura','amaebi','ebimayo']);
+const SPICY=new Set(['jalapeno','kimchi','sriracha','mayo']),CRUNCH=new Set(['ebitempura','suesskartoffel','roestzw','tenkasu']);
+const FRESH=new Set(['gurke','karotte','paprika','rotebete','spinat','mango','shiso','takuan','spargel','wakame','fruehlingszwiebel']),CREAMY=new Set(['avocado','frischkaese','japanmayo','mayo','trueffelmayo','kanimayo']);
+const CLASH=[['mango','saba'],['natto','frischkaese'],['kimchi','mango'],['umeboshi','frischkaese'],['trueffelmayo','kimchi'],['sakuradenbu','kimchi'],['unagisauce','mango'],['natto','mango'],['umeboshi','mayo']];
+const PAIRS={};RECIPES.forEach(r=>{const k=[...new Set([...(r.f||[]),...(r.t||[]),...(r.c?[r.c]:[])])];for(let i=0;i<k.length;i++)for(let j=i+1;j<k.length;j++){const p=[k[i],k[j]].sort().join('+');PAIRS[p]=(PAIRS[p]||0)+1}});
+const recByKey=k=>RECIPES.find(r=>bkey(r)===k)||(G.car.cre||[]).find(r=>bkey(r)===k);
+const surLabel=c=>c.k==='veg'?tx(['vegetarisch','vegetarian']):c.k==='noebi'?tx(['keine Garnelen','no prawns']):c.k==='noraw'?tx(['kein roher Fisch','no raw fish']):c.k==='al'?tx(['Sesam-Allergie','sesame allergy']):c.k==='spicy'?tx(['etwas Scharfes','something spicy']):c.k==='crunch'?tx(['etwas Knuspriges','something crunchy']):tx(['mit ','with '])+invName(c.t);
+function surOk(c,u){switch(c.k){case'veg':return![...u].some(t=>FISHY.has(t));case'noebi':return![...u].some(t=>EBI.has(t));case'noraw':return![...u].some(t=>RAW.has(t));case'al':return!u.has('sesam');case'spicy':return[...u].some(t=>SPICY.has(t));case'crunch':return[...u].some(t=>CRUNCH.has(t))||S.sub==='fried'||!!(S.fry&&S.fry.batter);case'with':return u.has(c.t)}return true}
+const fillStock=()=>Object.keys(ING).filter(t=>invQty(t)>0);
+const surPossible=()=>invQty('nori')>0&&invQty('ingwer')>0&&invQty('soja')>0&&fillStock().length>=2;
+function surCons(rep){const st=fillStock(),n=rep<3.3?(Math.random()<.4?1:0):rep<4.2?1:(Math.random()<.5?1:2),out=[],has=f=>out.some(f);
+ const opts=[()=>st.filter(t=>!FISHY.has(t)).length>=2&&!has(c=>c.k==='with'&&FISHY.has(c.t))?{k:'veg'}:null,()=>st.some(t=>!EBI.has(t))?{k:'noebi'}:null,()=>st.filter(t=>!RAW.has(t)).length>=2&&!has(c=>c.k==='with'&&RAW.has(c.t))?{k:'noraw'}:null,()=>({k:'al'}),
+  ()=>[...SPICY].some(t=>invQty(t)>0)?{k:'spicy'}:null,()=>[...CRUNCH].some(t=>invQty(t)>0)||hasUp('fryer')?{k:'crunch'}:null,
+  ()=>{const ok=st.filter(t=>!(has(c=>c.k==='veg')&&FISHY.has(t))&&!(has(c=>c.k==='noraw')&&RAW.has(t))&&!(has(c=>c.k==='noebi')&&EBI.has(t)));return ok.length?{k:'with',t:ok[Math.floor(Math.random()*ok.length)]}:null}];
+ for(let i=0;i<20&&out.length<n;i++){const c=opts[Math.floor(Math.random()*opts.length)]();if(c&&!out.some(x=>x.k===c.k))out.push(c)}return out}
+function harmony(u){const fills=[...new Set(S.items.map(i=>i.type))],tops=[...new Set(S.tops.map(t=>t.type))],all=[...new Set([...fills,...tops,...(S.coat?[S.coat]:[])])],nm=t=>invName(t);
+ let s=70,best=null,bad=null,cnt=0;const com=[];
+ for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){const p=[all[i],all[j]].sort().join('+'),c=PAIRS[p]||0;if(c>=2&&cnt<3){s+=8;cnt++;if(!best||c>best[2])best=[all[i],all[j],c]}else if(c===1&&cnt<3){s+=4;cnt++}if(!c&&CLASH.some(([a,b])=>(a===all[i]&&b===all[j])||(a===all[j]&&b===all[i]))){s-=20;bad=[all[i],all[j]]}}
+ if(fills.length>4){s-=10*(fills.length-4);com.push(tx(['Etwas viel auf einmal in der Rolle.','A bit much in one roll.']))}
+ const sauces=tops.filter(t=>TOP[t]&&TOP[t].dr).length;if(sauces>2){s-=10*(sauces-2);com.push(tx(['Die Soßen erschlagen sich gegenseitig.','The sauces drown each other out.']))}
+ const spr=tops.filter(t=>TOP[t]&&TOP[t].sp).length;if(spr>3){s-=8*(spr-3)}
+ if(all.length<=1){s-=15;com.push(tx(['Ein bisschen schlicht.','A little plain.']))}
+ const fr=all.some(t=>FRESH.has(t)),cr=all.some(t=>CREAMY.has(t)),cu=all.some(t=>CRUNCH.has(t))||S.sub==='fried';if(fr&&cr)s+=5;if(cu&&(fr||cr))s+=5;
+ if(best)com.unshift(nm(best[0])+tx([' und ',' and '])+nm(best[1])+tx([' – ein Klassiker!',' – a classic!']));if(bad)com.unshift(nm(bad[0])+tx([' zu ',' with '])+nm(bad[1])+' … '+tx(['mutig.','bold.']));
+ if(!best&&!bad&&all.length>1&&s>=75)com.unshift(tx(['Eine eigene Idee – passt gut zusammen.','An idea of your own – it works well.']));
+ return{s:clamp(s,0,100),com,fills,tops}}
+const surSubs=()=>Object.keys(SUBS).filter(k=>{const D=SUBS[k];return(D.cat==='nori'||D.cat==='ura')&&D.ph.includes('fill')&&RNEED[k]&&needDev({s:k,f:[],t:[]}).every(hasUp)});
+function surChoose(id){const g=GS.guests[id],st=fillStock();
+ sheet(`<button class="x" id="cl">←</button><h2>${g.name}: ${tx(['„Überrasch mich!“','“Surprise me!”'])}</h2><p>${tx(['Bau eine eigene Rolle aus deinem Lager. Bewertet werden Handwerk, Stimmigkeit der Zutaten und die Wünsche des Gastes.','Build your own roll from your stock. Craft, how well the ingredients go together and the guest’s wishes are judged.'])}</p>${g.cons.length?`<div class="wl">${g.cons.map(c=>`<span class="ch">${surLabel(c)}</span>`).join('')}</div>`:`<p><small>${tx(['Keine Einschränkungen.','No restrictions.'])}</small></p>`}
+ <p><small>${tx(['Im Lager','In stock'])}: ${st.map(t=>invName(t)+' '+invQty(t)).join(' · ')}</small></p>
+ <p class="chap">${tx(['Welche Art?','Which kind?'])}</p><div class="shopg">${surSubs().map(k=>`<button data-sb="${k}" ${GS.pot.g<RNEED[k]?`disabled data-why="${tx(['Dafür reicht der Reis nicht.','Not enough rice for that.'])}"`:''}><b>${SUBS[k].n}</b><small>${SUBS[k].d||''}</small></button>`).join('')}</div>`);
+ $('#cl').onclick=hub;document.querySelectorAll('[data-sb]').forEach(b=>b.onclick=()=>surCook(id,b.dataset.sb))}
+function surCook(id,sub){const g=GS.guests[id],o={sub,rec:null,w:[],g:g.name,h:0,done:false,sur:true};GS.pot.g-=RNEED[sub];g.st='cook';GS.cur=id;GS.orders[id]=o;o.startT=performance.now();close();
+ fresh(sub,null);S.game={car:true,sur:true,lv:CAR_LV,ord:id,w:[],limit:0,t0:o.startT,potQ:GS.pot.q,ing:new Set(Object.keys(ING).filter(t=>invQty(t)>0)),top:new Set(Object.keys(TOP).filter(t=>invQty(t)>0)),name:tx(['Kreation','Creation']),h:0,peek:false};
+ S.plateStyle=G.plate;S.show=null;S.phs=S.phs.filter(p=>p!=='rp');S.phase=0;S.prepOn=false;S.prepped={};S.prepQ=[];S.carPQ=false;setPhase(0);toast(g.name+': '+tx(['Überrasch mich!','Surprise me!']))}
+function surDone(rows,notes){const g=GS.guests[GS.cur],u=usedTypes(),H=harmony(u),cons=g.cons||[],okN=cons.filter(c=>surOk(c,u)).length;
+ [...u].filter(t=>!['reis','wasabi','nori','ingwer','soja'].includes(t)).forEach(t=>invTake(t,1));['nori','ingwer','soja'].forEach(t=>invTake(t,1));
+ if(cons.length){rows.push(['Gästewunsch',okN/cons.length*100]);cons.forEach(c=>{if(!surOk(c,u))notes.unshift(tx(['Gästewunsch nicht beachtet: ','Wish not met: '])+surLabel(c))})}
+ rows.push([tx(['Stimmigkeit','Harmony']),H.s]);H.com.slice(1).forEach(c=>notes.push(c));
+ let tot=rows.reduce((s,r)=>s+clamp(r[1],0,100),0)/rows.length;if(cons.some(c=>c.k==='al'&&!surOk(c,u)))tot-=20;tot=clamp(tot-Math.max(0,carRep()-3)*3,0,100);const st=clamp(Math.round(tot/20),1,5);
+ const cre={s:S.sub,n:tx(['Kreation','Creation']),f:H.fills,t:H.tops.length?H.tops:undefined,c:S.coat||undefined,l:clamp(Math.round((H.fills.length+H.tops.length)/2),1,4),d:'',cre:true};
+ const prem=[...u].reduce((a,t)=>a+(PREM[t]||0),0),pr=price(cre)+prem,tip=g.tipLost?0:Math.round(pr*.5*Math.max(0,(st-2)/3)*(g.pat/g.max)*g.type.tip*stageTip());
+ g.rec=cre;g.st='done';GS.rev+=pr;GS.tips+=tip;G.car.served++;pushStars(st,1);if(st>=3)G.car.happy++;G.car.surN=(G.car.surN||0)+1;GS.log.push({g,st,pr,tip});
+ const img=st>=4?snapPlate():null,gl=earn(st,'car').concat(glossUnlock(dishKeys()));saveG();
+ const dup=G.car.cre.find(c=>c.s===cre.s&&JSON.stringify([...c.f].sort())===JSON.stringify([...cre.f].sort())&&JSON.stringify([...(c.t||[])].sort())===JSON.stringify([...(cre.t||[])].sort()));
+ sheet(`<div class="stars">${'★'.repeat(st)}${'☆'.repeat(5-st)}</div><h2>${g.name}: ${tx(['deine Kreation','your creation'])}</h2><p><i>${tx(['„','“'])}${H.com[0]||(st>=4?tx(['Genau so etwas wollte ich!','Exactly what I wanted!']):tx(['Interessant.','Interesting.']))}${tx(['“','”'])}</i></p><p><small>${SUBS[cre.s].n}: ${[...cre.f,...(cre.t||[]),...(cre.c?[cre.c]:[])].map(invName).join(', ')||'–'}</small></p><p>${Math.round(tot)} ${tx(['Punkte','points'])} · ${pr} ¥${tip?` + ${tip} ¥ ${tx(['Trinkgeld','tip'])}`:''}</p>${gainHTML(gl)}
+ ${rows.map(([n,v])=>`<div class="row"><span>${n}</span><div class="bar"><i style="width:${Math.round(clamp(v,0,100))}%"></i></div><b>${Math.round(clamp(v,0,100))}</b></div>`).join('')}
+ ${notes.length?'<ul>'+[...new Set(notes)].slice(0,3).map(n=>`<li>${n}</li>`).join('')+'</ul>':''}
+ ${st>=4&&cre.f.length?(dup?`<p><small>${tx(['Diese Kreation hast du schon: ','You already have this creation: '])}<b>${dup.n}</b></small></p>`:`<div class="pot"><b>${tx(['Diese Kreation behalten?','Keep this creation?'])}</b><div><small>${tx(['Gib ihr einen Namen – dann landet sie im Sammelbuch und kann auf deine Karte.','Give it a name – it goes into the collection book and can go on your menu.'])}</small></div><input id="creN" maxlength="28" placeholder="${tx(['z. B. Tanakas Traum','e.g. Tanaka’s Dream'])}" style="width:100%;margin-top:8px;font:inherit;padding:10px;border-radius:10px;border:1px solid #c9bfae"><div class="acts"><button class="bt s" id="creS">${tx(['Speichern','Save'])}</button></div></div>`):''}
+ <div class="acts"><button class="bt p" id="back2">${tx(['Zurück zum Tresen','Back to the counter'])}</button></div>`);
+ $('#back2').onclick=()=>{S.game=null;hub()};
+ if($('#creS'))$('#creS').onclick=()=>{const n=($('#creN').value||'').trim();if(n.length<2){notice(tx(['Gib einen Namen mit mindestens 2 Zeichen ein.','Enter a name with at least 2 characters.']));return}
+  if(RECIPES.some(r=>r.n.toLowerCase()===n.toLowerCase())||G.car.cre.some(r=>r.n.toLowerCase()===n.toLowerCase())){notice(tx(['Diesen Namen gibt es schon.','That name already exists.']));return}
+  const id2=++G.car.creId,c={...cre,n,id:id2,st};G.car.cre.push(c);if(img){IMG['cre:'+id2]=img;saveIMG()}saveG();checkAch();toast(tx(['Gespeichert: ','Saved: '])+n);$('#creS').closest('.pot').innerHTML=`<b>✓ ${n}</b><div><small>${tx(['Im Sammelbuch und ab jetzt für deine Karte wählbar.','In the collection book and available for your menu from now on.'])}</small></div>`}}
+function creList(back){const L=G.car.cre;
+ sheet(`<button class="x" id="cl">←</button><h2>${tx(['Meine Kreationen','My creations'])}</h2><p>${tx(['Entstehen, wenn ein Gast „Überrasch mich!“ sagt und du 4 oder 5 Sterne schaffst.','Made when a guest says “Surprise me!” and you get 4 or 5 stars.'])}</p>
+ <div class="shopg bk">${L.map(c=>{const im=IMG['cre:'+c.id];return`<div class="crc">${im?`<img src="${im}" alt="">`:'<div class="ph">✓</div>'}<b>${c.n}</b><small>${SUBS[c.s].n} · ${'★'.repeat(c.st)} · ${price(c)} ¥</small><small>${[...c.f,...(c.t||[]),...(c.c?[c.c]:[])].map(invName).join(', ')}</small><button class="bt s danger" data-dl="${c.id}">✕</button></div>`}).join('')||`<p><small>${tx(['Noch keine.','None yet.'])}</small></p>`}</div>`);
+ $('#cl').onclick=back;document.querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>{const c=L.find(x=>x.id===+b.dataset.dl);sheet(`<h2>${c.n} ${tx(['löschen?','– delete?'])}</h2><div class="acts"><button class="bt s" id="no">${tx(['Behalten','Keep'])}</button><button class="bt p danger" id="yes">${tx(['Löschen','Delete'])}</button></div>`);$('#no').onclick=()=>creList(back);$('#yes').onclick=()=>{G.car.cre=L.filter(x=>x!==c);G.car.menu=G.car.menu.filter(k=>k!==bkey(c));delete IMG['cre:'+c.id];saveIMG();saveG();creList(back)}})}
+
 /* ---------- Laden-Bildschirm & Karte ---------- */
 function carHome(){if(!carUnlocked()){sheet(`<button class="x" id="cl">←</button><h2>${tx(['Mein eigener Laden','My own shop'])}</h2><p>${tx(['Bestehe zuerst die Meisterprüfung in „Der Weg zum Itamae“.','Pass the master exam in “The way to itamae” first.'])}</p>`);$('#cl').onclick=menu;return}
  if(GS&&GS.car){hub();return}
- const C=G.car,cand=carCandidates(),avail=r=>needDev(r).every(hasUp);dayEvent();C.menu=C.menu.filter(k=>cand.some(r=>bkey(r)===k&&avail(r))).slice(0,menuMax());if(!C.menu.length)C.menu=cand.filter(avail).slice(0,4).map(bkey);
+ if(isEmp()){empHome();return}
+ const C=G.car;dayEvent();const inv=C.inv.filter(b=>!b.pend),soon=inv.filter(b=>b.exp<=C.day).reduce((a,b)=>a+b.n,0),kinds=new Set(inv.map(b=>b.t)).size;
  sheet(`<button class="x" id="cl">←</button><h2>${tx(['Mein eigener Laden','My own shop'])}</h2>
  <p>${tx(['Tag','Day'])} ${C.day+1} · ${tx(['Ruf','Reputation'])} ${carRep().toFixed(1)} ★ · ${G.tips} ¥</p>${shopFront()}${stageBox()}${auctionBox()}${evBox()}
- ${C.debt?`<p style="color:#d2412c">${tx(['Offen','Owed'])}: ${C.debt} ¥ – ${tx(['wird von den nächsten Gewinnen abgezogen','taken from the next profits'])}</p>`:''}<div class="acts"><button class="bt s" id="ups">${tx(['Ausbau','Upgrades'])}</button><button class="bt s" id="stf">${tx(['Personal','Staff'])} (${C.staff.length})</button><button class="bt s" id="dec">${tx(['Einrichtung','Furnishing'])}</button><button class="bt s" id="sig">⭐ ${sigCount()}/${sigTotal()}</button></div>${C.branches.length?`<p><small>${tx(['Filialen','Branches'])}: ${C.branches.map(b=>'Sushi '+b.n+' (+'+branchIncome(b)+' ¥)').join(' · ')}</small></p>`:''}
- <p class="chap">${tx(['Karte für heute','Today’s menu'])} (${C.menu.length}/${menuMax()})</p>
- <div class="shopg">${cand.map(r=>{const on=C.menu.includes(bkey(r))&&!shortBlock(r),miss=needDev(r).filter(d=>!hasUp(d)),sb=shortBlock(r);if(sb)return`<button disabled data-why="${tx(['Lieferausfall: heute kein ','Delivery failure: no '])+ING[C.ev.fish].n+tx(['.',' today.'])}"><b>${r.n}</b><small>🚫 ${tx(['Lieferausfall','Delivery failure'])}</small></button>`;return`<button data-k="${bkey(r)}" class="${on?'on':''}" ${miss.length?`disabled data-why="${tx(['Dafür brauchst du: ','You need: '])+miss.map(d=>tx(UPS.find(u=>u.k===d).n)).join(', ')}"`:''}><b>${isSig(r)?'⭐ ':''}${inSeason(r)?season().i+' ':''}${r.n}</b><small>${SUBS[r.s].n} · ${price(r)} ¥${miss.length?' · 🔒 '+miss.map(d=>tx(UPS.find(u=>u.k===d).n)).join(', '):''}</small></button>`}).join('')}</div>
- <div class="acts"><button class="bt p" id="prep">${tx(['Zur Vorbereitung','Go to prep'])}</button></div>`);
- $('#cl').onclick=menu;
- document.querySelectorAll('.shopg button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,i=C.menu.indexOf(k);if(i>=0){if(C.menu.length>1)C.menu.splice(i,1)}else if(C.menu.length<menuMax())C.menu.push(k);else notice(tx(['Mehr Gerichte passen nicht auf die Karte – mehr Plätze am Tresen erlauben eine größere Karte.','No more room on the menu – more counter seats allow a bigger menu.']));saveG();carHome()});
- $('#prep').onclick=carStart;$('#ups').onclick=carUpgrades;$('#stf').onclick=carStaff;$('#dec').onclick=carDeco;$('#sig').onclick=carSig;if($('#auc'))$('#auc').onclick=auction}
-function carStart(){const C=G.car;
- GS={car:true,lv:CAR_LV,orders:[],guests:[],menu:(()=>{const m=C.menu.map(k=>RECIPES.find(r=>bkey(r)===k)).filter(r=>r&&!shortBlock(r));return m.length?m:carCandidates().filter(r=>needDev(r).every(hasUp)&&!shortBlock(r)).slice(0,3)})(),pot:{g:0,q:85},cur:null,tipsEarned:0,wsb:{n:0,t:0,q:0},pool:hasUp('fridge')?{...(C.pool||{})}:{},open:false,clock:0,next:5,rev:0,tips:0,cost:0,log:[],crew:C.staff.length>0&&!C.debt,riceT:null,ev:dayEvent(),buy:0,bonus:[],tuna:C.tunaDay===C.day};
- if(GS.crew&&crewWork())toast(tx(['Dein Team hat schon vorbereitet','Your team has already prepped']));else if(C.staff.length&&C.debt)notice(tx(['Dein Team wartet auf offenen Lohn und hilft heute nicht mit. Sobald die Schulden abbezahlt sind, packen alle wieder an.','Your team is waiting for owed wages and won’t help today. Once the debt is paid, everyone pitches in again.']));
+ ${C.debt?`<p style="color:#d2412c">${tx(['Offen','Owed'])}: ${C.debt} ¥ – ${tx(['wird von den nächsten Gewinnen abgezogen','taken from the next profits'])}</p>`:''}<div class="acts"><button class="bt s" id="ups">${tx(['Ausbau','Upgrades'])}</button><button class="bt s" id="stf">${tx(['Personal','Staff'])} (${C.staff.length})</button><button class="bt s" id="dec">${tx(['Einrichtung','Furnishing'])}</button><button class="bt s" id="sig">⭐ ${sigCount()}/${sigTotal()}</button><button class="bt s" id="cre">✨ ${tx(['Kreationen','Creations'])} (${C.cre.length})</button></div>${C.branches.length?`<p><small>${tx(['Filialen','Branches'])}: ${C.branches.map(b=>'Sushi '+b.n+' (+'+branchIncome(b)+' ¥)').join(' · ')}</small></p>`:''}
+ <div class="pot"><b>${tx(['Lager','Stock'])}</b><div><small>${kinds?kinds+' '+tx(['Zutaten vorrätig','ingredients in stock'])+(soon?` · ${soon} ${tx(['Portionen nur noch heute gut','portions only good today'])}`:''):tx(['Leer – zeit für den Einkauf.','Empty – time to go shopping.'])}</small></div></div>
+ <div class="acts"><button class="bt p" id="shop">🛒 ${tx(['Einkaufen','Go shopping'])}</button></div>`);
+ $('#cl').onclick=menu;$('#shop').onclick=()=>{CART={};carShop()};$('#ups').onclick=carUpgrades;$('#stf').onclick=carStaff;$('#dec').onclick=carDeco;$('#sig').onclick=carSig;$('#cre').onclick=()=>creList(carHome);if($('#auc'))$('#auc').onclick=auction}
+function carStart(){const C=G.car,emp=isEmp();
+ const bossMenu=()=>{const c=shopCand().slice();for(let i=c.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j],c[i]]}return c.slice(0,4)};
+ GS={car:true,emp,lv:CAR_LV,orders:[],guests:[],menu:emp?bossMenu():[],pot:emp?{g:1e7,q:85}:{g:0,q:85},cur:null,tipsEarned:0,wsb:emp?{n:999,t:performance.now(),q:90}:{n:0,t:0,q:0},pool:{},open:false,clock:0,next:5,rev:0,tips:0,cost:0,log:[],crew:!emp&&C.staff.length>0&&C.debt<=150,riceT:null,ev:emp?{k:null}:dayEvent(),buy:0,bonus:[],tuna:!emp&&C.tunaDay===C.day};
+ if(GS.crew&&crewWork())toast(tx(['Dein Team hat schon vorbereitet','Your team has already prepped']));else if(!emp&&C.staff.length&&C.debt>150)notice(tx(['Dein Team wartet auf offenes Geld und hilft heute nicht mit. Sobald die Schulden abbezahlt sind, packen alle wieder an.','Your team is waiting for money owed and won’t help today. Once the debt is paid, everyone pitches in again.']));
  hub()}
-function carMenuBoard(){return`<div class="pot"><b>${tx(['Spickzettel-Tafel','Cheat board'])}</b>${GS.menu.map(r=>{const sp=special(r);return`<div style="margin-top:4px">${r.n}${sp.length?' · <small>'+sp.join(', ')+'</small>':''}</div>`}).join('')}</div>`}
+function carMenuBoard(){return`<div class="pot"><b>${GS.emp?tx(['Karte von Meister Tanaka','Master Tanaka’s menu']):tx(['Spickzettel-Tafel','Cheat board'])}</b>${GS.menu.map(r=>{const sp=special(r),n=dishesLeft(r);return`<div style="margin-top:4px">${r.n}${sp.length?' · <small>'+sp.join(', ')+'</small>':''}${GS.emp?'':n?` · <small>${tx(['noch','left:'])} ${n}×</small>`:` · <small style="color:#d2412c">${tx(['ausverkauft','sold out'])}</small>`}</div>`}).join('')}</div>`}
 function carHub(){if(S.game&&!S.game.car)S.game=null;if(S.game&&S.game.car&&!S.mini)S.game=null;
  GS.guests.forEach(g=>{if(g.st==='cook'){g.st='wait';g.pat=Math.max(5,g.pat-g.max/3);g.tipLost=true}});crewWork();
- const pct=Math.min(100,GS.pot.g/(hasUp('pot')?14:9)),poolTxt=Object.keys(GS.pool).filter(t=>GS.pool[t]>0).map(t=>ING[t].n+' '+GS.pool[t]).join(' · ');
- const crewL=G.car.staff.map(st=>{const ds=DUTY.filter(d=>who(d.k)===st).map(d=>tx(d.n));return`<div><b>${st.n}</b> <small>${tx(SRANK[st.r])}${ds.length?' – '+ds.join(', '):''}</small></div>`}).join(''),
- tools=`${crewActive()?`<div class="pot"><b>Team</b>${crewL}</div>`:''}<div class="pot"><div><b>${tx(['Reistopf','Rice pot'])}</b> ${GS.pot.g} g · ${tx(['Qualität','quality'])} ${Math.round(GS.pot.q)}${GS.riceT!=null?' · '+tx(['neuer Topf in','new pot in'])+' '+Math.ceil(GS.riceT)+' s':''}</div><div class="bar"><i style="width:${pct}%"></i></div><button class="bt s" id="cook">${tx(['Neuen Topf kochen','Cook a new pot'])}</button></div>
- <div class="pot"><div><b>${tx(['Messer','Knife'])}</b> ${Math.round(G.knife)} % · <b>Wasabi</b> ${GS.wsb.n} ${tx(['Portionen','portions'])}${GS.wsb.n?' · '+(wsbAge()>WSB_FRESH?tx(['nicht mehr frisch','no longer fresh']):tx(['frisch','fresh'])):''}</div><button class="bt s" id="shp">${tx(['Schleifen','Sharpen'])}</button> <button class="bt s" id="grt">${tx(['Wasabi reiben','Grate wasabi'])}</button></div>
- <div class="pot"><div><b>${tx(['Vorbereitet','Prepped'])}</b> ${poolTxt||tx(['noch nichts','nothing yet'])}</div><button class="bt s" id="pz">${tx(['Zutaten vorbereiten','Prep ingredients'])}</button></div>`;
- if(!GS.open){sheet(`<h2>${tx(['Vorbereitung','Prep'])}</h2><p>${tx(['Keine Uhr, keine Gäste. Koch Reis, schleif das Messer, reib Wasabi und bereite Zutaten vor – dann öffne den Laden.','No clock, no guests. Cook rice, sharpen the knife, grate wasabi and prep ingredients – then open the shop.'])}</p>${evBox()}${buyBox()}${tools}${carMenuBoard()}
-  <div class="acts"><button class="bt s" id="quit">${tx(['Zurück','Back'])}</button><button class="bt p" id="open">${tx(['Laden öffnen','Open the shop'])}</button></div>`)}
+ const emp=GS.emp,pct=Math.min(100,GS.pot.g/(hasUp('pot')?14:9)),pend=emp?[]:invPend();
+ const crewL=G.car.staff.map(st=>{const ds=DUTY.filter(d=>who(d.k)===st).map(d=>tx(d.n));return`<div><b>${st.n}</b> <small>${tx(SRANK[st.r])}${ds.length?' – '+ds.join(', '):''}</small></div>`}).join('');
+ const tools=emp?`<div class="pot"><div><b>${tx(['Messer','Knife'])}</b> ${Math.round(G.knife)} %</div><div><small>${tx(['Reis, Wasabi und Zutaten stellt Meister Tanaka.','Master Tanaka provides rice, wasabi and ingredients.'])}</small></div><button class="bt s" id="shp">${tx(['Schleifen','Sharpen'])}</button></div>`
+ :`${crewActive()?`<div class="pot"><b>Team</b>${crewL}</div>`:''}<div class="pot"><div><b>${tx(['Reistopf','Rice pot'])}</b> ${GS.pot.g} g · ${tx(['Qualität','quality'])} ${Math.round(GS.pot.q)}${GS.riceT!=null?' · '+tx(['neuer Topf in','new pot in'])+' '+Math.ceil(GS.riceT)+' s':''} · <small>${tx(['Lager','stock'])}: ${invQty('reis')} ${tx(['Töpfe','pots'])}</small></div><div class="bar"><i style="width:${pct}%"></i></div><button class="bt s" id="cook" ${invQty('reis')?'':'disabled'} data-why="${tx(['Kein Reis mehr im Lager – kauf vor der nächsten Schicht ein.','No rice left in stock – buy some before the next shift.'])}">${tx(['Neuen Topf kochen','Cook a new pot'])}</button></div>
+ <div class="pot"><div><b>${tx(['Messer','Knife'])}</b> ${Math.round(G.knife)} % · <b>Wasabi</b> ${GS.wsb.n} ${tx(['Portionen','portions'])}${GS.wsb.n?' · '+(wsbAge()>WSB_FRESH?tx(['nicht mehr frisch','no longer fresh']):tx(['frisch','fresh'])):''} · <small>${invQty('wurzel')} ${tx(['Wurzeln','roots'])}</small></div><button class="bt s" id="shp">${tx(['Schleifen','Sharpen'])}</button> <button class="bt s" id="grt" ${invQty('wurzel')?'':'disabled'} data-why="${tx(['Keine Wasabi-Wurzel mehr im Lager.','No wasabi root left in stock.'])}">${tx(['Wasabi reiben','Grate wasabi'])}</button></div>`;
+ const pendBox=emp?'':`<div class="pot"><b>✂ ${tx(['Ware vorbereiten','Prep your goods'])}</b>${pend.length?pend.map(t=>`<div style="display:flex;align-items:center;gap:8px;margin-top:6px"><span style="flex:1">${invName(t)} · ${G.car.inv.filter(b=>b.t===t&&b.pend).reduce((a,b)=>a+b.n,0)} ${tx(['Port.','port.'])}</span><button class="bt s" data-pz="${t}">${tx(['Vorbereiten','Prep'])}</button></div>`).join(''):`<div><small>${tx(['Alles vorbereitet.','Everything is prepped.'])}</small></div>`}</div>`;
+ if(!GS.open){
+  sheet(`<h2>${emp?tx(['Gleich geht’s los','Almost time']):tx(['Vorbereitung','Prep'])}</h2><p>${emp?tx(['Meister Tanaka hat schon alles vorbereitet. Schleif dein Messer, wenn du magst – dann geht die Schicht los.','Master Tanaka has already prepped everything. Sharpen your knife if you like – then the shift begins.']):tx(['Keine Uhr, keine Gäste. Bereite alles vor, was du gekauft hast, koch Reis und reib Wasabi – dann legst du die Karte fest.','No clock, no guests. Prep everything you bought, cook rice and grate wasabi – then set the menu.'])}</p>${emp?'':evBox()}${pendBox}${tools}${emp?carMenuBoard():''}
+  <div class="acts"><button class="bt s" id="quit">${tx(['Zurück','Back'])}</button>${emp?`<button class="bt p" id="open">${tx(['Schicht beginnen','Start the shift'])}</button>`:`<button class="bt p" id="msel" ${pend.length?'disabled':''} data-why="${tx(['Bereite erst alle gekaufte Ware vor.','Prep all the goods you bought first.'])}">${tx(['Weiter: Karte festlegen','Next: set the menu'])}</button>`}</div>`)}
  else{const left=Math.max(0,SHIFT-GS.clock);
   sheet(`<h2>${tx(['Service','Service'])} · ⏱ ${fmt(left)}</h2><p>${tx(['Tippe auf einen Bon, um ihn zuzubereiten.','Tap an order to prepare it.'])}</p>
-  <div class="rl" id="bons">${carBons()}</div>${evBox()}${tools}${carMenuBoard()}<div class="acts"><button class="bt s" id="gl">${tx(['Glossar','Glossary'])}</button><button class="bt s" id="endS">${tx(['Schicht beenden','End shift'])}</button></div>`);
-  $('#endS').onclick=()=>{sheet(`<h2>${tx(['Schicht vorzeitig beenden?','End the shift early?'])}</h2><p>${tx(['Wartende Gäste gehen ohne zu zahlen. Was du bisher verdient hast, bleibt.','Waiting guests leave without paying. What you have earned so far stays.'])}</p><div class="acts"><button class="bt s" id="no">${tx(['Weiterarbeiten','Keep working'])}</button><button class="bt p danger" id="yes">${tx(['Beenden','End'])}</button></div>`);$('#no').onclick=hub;$('#yes').onclick=()=>{GS.clock=SHIFT;GS.guests.forEach(g=>{if(g.st==='wait'){g.st='left';G.car.left++;pushStars(1,g.critic?5:2);GS.log.push({g,st:0,left:1})}});carEnd()}};
+  <div class="rl" id="bons">${carBons()}</div>${emp?'':evBox()}${tools}${carMenuBoard()}<div class="acts"><button class="bt s" id="gl">${tx(['Glossar','Glossary'])}</button><button class="bt s" id="endS">${tx(['Schicht beenden','End shift'])}</button></div>`);
+  $('#endS').onclick=()=>{sheet(`<h2>${tx(['Schicht vorzeitig beenden?','End the shift early?'])}</h2><p>${tx(['Wartende Gäste gehen ohne zu zahlen. Was du bisher verdient hast, bleibt.','Waiting guests leave without paying. What you have earned so far stays.'])}</p><div class="acts"><button class="bt s" id="no">${tx(['Weiterarbeiten','Keep working'])}</button><button class="bt p danger" id="yes">${tx(['Beenden','End'])}</button></div>`);$('#no').onclick=hub;$('#yes').onclick=()=>{GS.clock=SHIFT;GS.guests.forEach(g=>{if(g.st==='wait'){g.st='left';G.car.left++;if(!GS.emp)pushStars(1,g.critic?5:2);GS.log.push({g,st:0,left:1})}});carEnd()}};
   bindBons();$('#gl').onclick=()=>glossary(hub,'rec')}
- bindBuy();$('#cook').onclick=cookPot;$('#shp').onclick=()=>{close();startMini('sharp',hub)};$('#grt').onclick=()=>{close();startMini('grate',hub)};$('#pz').onclick=carPrepStation;
- if($('#open'))$('#open').onclick=()=>{GS.open=true;GS.next=4;hub()};if($('#quit'))$('#quit').onclick=()=>{GS=null;carHome()}}
+ if($('#cook'))$('#cook').onclick=()=>{if(!invQty('reis'))return;invTake('reis',1);G.st.pots=G.st.pots||0;cookPot()};
+ $('#shp').onclick=()=>{close();startMini('sharp',hub)};
+ if($('#grt'))$('#grt').onclick=()=>{if(!invQty('wurzel'))return;invTake('wurzel',1);close();startMini('grate',hub)};
+ document.querySelectorAll('[data-pz]').forEach(b=>b.onclick=()=>carPrepStation(b.dataset.pz));
+ if($('#msel'))$('#msel').onclick=()=>{if(invPend().length)return;carMenuSel()};
+ if($('#open'))$('#open').onclick=()=>{GS.open=true;GS.next=4;hub()};
+ if($('#quit'))$('#quit').onclick=()=>{if(!emp&&GS.buy){notice(tx(['Der Einkauf ist schon bezahlt – die Ware bleibt im Lager.','The shopping is already paid for – the goods stay in stock.']))}GS=null;carHome()}}
+function carCook(id){const g0=GS.guests[id];if(g0.sur){if(!surPossible()){notice(tx(['Für eine Kreation fehlt dir Nori, Gari, Soja oder genug Zutaten im Lager.','For a creation you’re missing nori, gari, soy or enough ingredients in stock.']));return}surChoose(id);return}if(g0.oma&&!g0.chosen){omaChoose(id);return}if(!hasStock(g0.rec)){notice(tx(['Ausverkauft – dafür reicht dein Lager nicht mehr: ','Sold out – your stock no longer covers this: '])+missingFor(g0.rec).join(', '));return}if(powerDown(g0.rec)){notice(tx(['Stromausfall – Fritteuse und Ofen gehen erst in der zweiten Hälfte der Schicht wieder.','Power cut – the fryer and oven only work again in the second half of the shift.']));return}
+ const g=GS.guests[id],o={sub:g.rec.s,rec:g.rec,w:g.w,g:g.name,h:g.rec.f?2:0,done:false};
+ const need=riceNeed(o);if(GS.pot.g<need){notice(GS.riceT!=null?tx(['Der Reis reicht nicht – der neue Topf ist in ','Not enough rice – the new pot is ready in '])+Math.ceil(GS.riceT)+' s'+tx([' fertig.','.']):tx(['Der Reis reicht nicht – koche einen neuen Topf.','Not enough rice – cook a new pot.']));return}
+ GS.pot.g-=need;const used=useStock(g.rec);g.st='cook';GS.cur=id;GS.orders[id]=o;o.startT=performance.now();close();
+ fresh(o.sub,effRecipe(o));
+ const all=new Set(Object.keys(ING)),tops=new Set(Object.keys(TOP));
+ S.game={car:true,lv:CAR_LV,ord:id,w:o.w,limit:0,t0:o.startT,potQ:GS.pot.q,ing:all,top:tops,name:GS.emp?tx(BOSS):tx(['Mein Laden','My shop']),h:o.h,peek:false,alias:g.alias,preS:GS.emp?null:used.pq};
+ S.plateStyle=G.plate;S.show=o.rec;if(o.sub!=='reis'){S.phs=S.phs.filter(p=>p!=='rp');S.phase=0}
+ S.prepOn=false;S.prepped={};S.prepQ=used.all;S.carPQ=used.all.length>0;setPhase(0);toast(g.name+': '+(g.alias||g.rec.n))}
+function carAbort(){const id=GS.cur,g=GS.guests[id];if(!g)return;if(g.sur&&S.game&&S.game.sur)[...usedTypes()].filter(t=>!['reis','wasabi'].includes(t)).forEach(t=>invTake(t,1));g.st='wait';g.pat=Math.max(5,g.pat-g.max/3);g.tipLost=true;toast(g.name+tx([' ist verärgert – die verwendeten Zutaten sind weg',' is annoyed – the ingredients used are gone']));S.game=null;fresh('chu',null);hub()}
+function carPrepStation(t){close();fresh('chu',null);S.phs=['prep'];S.phase=0;S.game={car:true,carPrep:true,ptype:t,ing:new Set([t]),top:new Set(),name:tx(['Vorbereitung','Prep'])};S.prepOn=true;S.prepped={};S.prepQ=[];setPhase(0);prepSelect(t);toast(invName(t)+': '+tx(['einmal vorbereiten – gilt für alles Gekaufte','prep it once – counts for everything you bought']))}
+function carPrepDone(){S.game=null;fresh('chu',null);hub()}
+function carEnd(){if(GS.emp){carEndEmp();return}
+ const C=G.car,spoilM={};C.inv.forEach(b=>{if(b.exp<=C.day&&b.n>0)spoilM[b.t]=(spoilM[b.t]||0)+b.n});C.inv=C.inv.filter(b=>!(b.exp<=C.day));const spoil=Object.entries(spoilM).map(([t,n])=>n+'× '+invName(t));
+ const buy0=GS.buy||0,bon0=GS.bonus||[],ev0=GS.ev;const worked=GS.crew?C.staff:[],wages=worked.reduce((a,x)=>a+WAGE[x.r],0),proms=[];worked.forEach(st=>{st.sh++;if(st.r<4&&st.r<RCAP[lvl()]&&st.sh>=NEEDSH[st.r]){promote(st);proms.push(st.n+': '+tx(SRANK[st.r]))}});const brY=C.branches.reduce((a,b)=>{const v=branchIncome(b);b.age++;return a+v},0),bonY=GS.bonY||0,gross=GS.rev+GS.tips+bonY+brY,costs=rent()+wages+C.debt,earned=Math.max(0,gross-costs),owed=Math.max(0,costs-gross);const rent0=rent(),debt0=C.debt;C.debt=owed;const served=GS.log.filter(x=>!x.left).length,left=GS.log.filter(x=>x.left).length,avg=served?GS.log.filter(x=>!x.left).reduce((s,x)=>s+x.st,0)/served:0;
+ const ups=stageUp();G.tips+=earned;G.earned=(G.earned||0)+earned;C.revenue+=gross;C.best=Math.max(C.best,earned);C.day++;saveG();const log=GS.log;GS=null;
+ sheet(`<h2>${tx(['Abrechnung','Summary'])} · ${tx(['Tag','Day'])} ${C.day}</h2><p>${served} ${tx(['Gäste bedient','guests served'])} · ${left} ${tx(['gegangen','left'])} · Ø ${avg.toFixed(1)} ★</p>
+ <div class="srow"><span>${tx(['Umsatz','Revenue'])}</span><b>${gross-bonY-brY-log.reduce((s,x)=>s+(x.tip||0),0)} ¥</b></div><div class="srow"><span>${tx(['Trinkgeld','Tips'])}</span><b>${log.reduce((s,x)=>s+(x.tip||0),0)} ¥</b></div>${bonY?`<div class="srow"><span>${tx(['Ereignis-Bonus','Event bonus'])}</span><b>${bonY} ¥</b></div>`:''}${brY?`<div class="srow"><span>${tx(['Filialen','Branches'])}</span><b>${brY} ¥</b></div>`:''}${buy0?`<div class="srow"><span>${tx(['Einkauf (vorab bezahlt)','Shopping (paid up front)'])}</span><b>${buy0} ¥</b></div>`:''}<div class="srow"><span>${tx(['Miete','Rent'])}</span><b>−${rent0} ¥</b></div>${wages?`<div class="srow"><span>${tx(['Löhne','Wages'])}</span><b>−${wages} ¥</b></div>`:''}${debt0?`<div class="srow"><span>${tx(['Offenes von früher','Owed from before'])}</span><b>−${debt0} ¥</b></div>`:''}<div class="srow"><span><b>${tx(['Gewinn','Profit'])}</b></span><b>${earned} ¥</b></div>${owed?`<p style="color:#d2412c">${tx(['Mindestbetrieb: ','Minimum operation: '])}${owed} ¥ ${tx(['werden gestundet und später abgezogen. Der Laden läuft weiter','are deferred and taken later. The shop keeps running'])}${C.staff.length&&C.debt>150?tx([' – über 150 ¥ Schulden hilft dein Team erst wieder, wenn du unter diese Grenze kommst.',' – above 150 ¥ of debt your team only helps again once you’re below that limit.']):'.'}</p>`:''}${ev0&&ev0.k?`<p><b>${tx(EVN[ev0.k].n)}</b>${bon0.length?': '+bon0.join(' · '):ev0.k==='wedding'||ev0.k==='omakase'?tx([' – leider nicht komplett geschafft',' – not quite completed']):''}</p>`:''}${spoil.length?`<p style="color:#d2412c">${tx(['Verdorben','Spoiled'])}: ${spoil.join(', ')}</p>`:''}${proms.length?`<p>⬆ ${proms.join(' · ')}</p>`:''}${ups.map(i=>`<div class="pot"><b>🎉 ${tx(['Neue Ladenstufe','New shop level'])} ${i+1}: ${stgName(i)}</b><div><small>${tx(['Neu','New'])}: ${tx(STG[i].u)}</small></div></div>`).join('')}
+ <ul>${log.map(x=>`<li>${x.g.name}: ${x.g.oma&&!x.g.chosen?'Omakase':x.g.rec.n} – ${x.left?tx(['gegangen','left']):'★'.repeat(x.st)+(x.tip?` +${x.tip} ¥`:'')}</li>`).join('')}</ul>
+ <div class="acts"><button class="bt s" id="menu2">${tx(['Menü','Menu'])}</button><button class="bt p" id="nextD">${tx(['Nächster Tag','Next day'])}</button></div>`);
+ $('#menu2').onclick=menu;$('#nextD').onclick=carHome}
+function carEndEmp(){const C=G.car,tips=GS.log.reduce((s,x)=>s+(x.tip||0),0),pay=EMPW+tips,served=GS.log.filter(x=>!x.left).length,left=GS.log.filter(x=>x.left).length,avg=served?GS.log.filter(x=>!x.left).reduce((s,x)=>s+x.st,0)/served:0;
+ C.emp++;G.tips+=pay;G.earned=(G.earned||0)+pay;saveG();const log=GS.log;GS=null;const ready=C.emp>=EMPMIN;
+ const boss=avg>=4.2?tx(['„Ausgezeichnet. So arbeitet ein Itamae.“','“Excellent. That’s how an itamae works.”']):avg>=3?tx(['„Ordentlich. Morgen wieder.“','“Decent. See you tomorrow.”']):tx(['„Da geht noch mehr.“','“You can do better.”']);
+ sheet(`<h2>${tx(['Feierabend','End of shift'])} · ${tx(['Schicht','Shift'])} ${C.emp}</h2><p>${served} ${tx(['Gäste bedient','guests served'])} · ${left} ${tx(['gegangen','left'])} · Ø ${avg.toFixed(1)} ★</p><p><i>${tx(BOSS)}: ${boss}</i></p>
+ <div class="srow"><span>${tx(['Lohn','Wage'])}</span><b>${EMPW} ¥</b></div><div class="srow"><span>${tx(['Trinkgeld','Tips'])}</span><b>${tips} ¥</b></div><div class="srow"><span><b>${tx(['Verdient','Earned'])}</b></span><b>${pay} ¥</b></div>
+ ${ready?`<div class="pot"><b>🏮 ${tx(['Meister Tanaka meint, du bist bereit für einen eigenen Stand.','Master Tanaka thinks you’re ready for a stall of your own.'])}</b><div><small>${tx(['Stand','Stall'])}: ${STAND} ¥ · ${tx(['dein Geld','your money'])}: ${G.tips} ¥</small></div></div>`:''}
+ <ul>${log.map(x=>`<li>${x.g.name}: ${x.g.rec.n} – ${x.left?tx(['gegangen','left']):'★'.repeat(x.st)+(x.tip?` +${x.tip} ¥`:'')}</li>`).join('')}</ul>
+ <div class="acts"><button class="bt s" id="menu2">${tx(['Menü','Menu'])}</button><button class="bt p" id="nextD">${tx(['Weiter','Continue'])}</button></div>`);
+ $('#menu2').onclick=menu;$('#nextD').onclick=carHome}
 function carBons(){const ws=GS.guests.filter(g=>g.st==='wait');if(!ws.length)return`<p><small>${GS.clock<SHIFT?tx(['Gerade kein Gast – Zeit zum Vorbereiten.','No guests right now – time to prep.']):tx(['Feierabend – gleich kommt die Abrechnung.','Closing time – the summary is coming.'])}</small></p>`;
- return ws.map(g=>`<button data-g="${g.id}"><b>${g.name}: ${g.alias||((inSeason(g.rec)?season().i+' ':'')+g.rec.n)}</b><small>${tx(g.type.n)}${g.reg?' · '+tx(['Besuch','visit'])+' '+(g.reg.v+1):''} · ${price(g.rec)} ¥${GS.pot.g<riceNeed({sub:g.rec.s,rec:g.rec,w:g.w})?` · <span style="color:#d2412c">${tx(['Reis reicht nicht','not enough rice'])}</span>`:''}</small>${g.w.length?`<div class="wl">${g.w.map(w=>`<span class="ch${w.k==='al'?' al':''}">${wishLabel(w)}</span>`).join('')}</div>`:''}<div class="bar"><i class="pat" data-g="${g.id}" style="width:${Math.round(g.pat/g.max*100)}%;background:${g.pat/g.max>.4?'#2f7a3a':g.pat/g.max>.2?'#c98a1a':'#d2412c'}"></i></div></button>`).join('')}
+ return ws.map(g=>`<button data-g="${g.id}"><b>${g.name}: ${g.alias||((inSeason(g.rec)?season().i+' ':'')+g.rec.n)}</b><small>${tx(g.type.n)}${g.reg?' · '+tx(['Besuch','visit'])+' '+(g.reg.v+1):''} · ${g.sur?tx(['Preis nach Zutaten','price by ingredients']):price(g.rec)+' ¥'}${!g.sur&&GS.pot.g<riceNeed({sub:g.rec.s,rec:g.rec,w:g.w})?` · <span style="color:#d2412c">${tx(['Reis reicht nicht','not enough rice'])}</span>`:''}</small>${g.sur&&g.cons.length?`<div class="wl">${g.cons.map(c=>`<span class="ch">${surLabel(c)}</span>`).join('')}</div>`:''}${g.w.length?`<div class="wl">${g.w.map(w=>`<span class="ch${w.k==='al'?' al':''}">${wishLabel(w)}</span>`).join('')}</div>`:''}<div class="bar"><i class="pat" data-g="${g.id}" style="width:${Math.round(g.pat/g.max*100)}%;background:${g.pat/g.max>.4?'#2f7a3a':g.pat/g.max>.2?'#c98a1a':'#d2412c'}"></i></div></button>`).join('')}
 function carTick(dt){if(!GS||!GS.car||!GS.open||document.hidden||($('#mCar')&&$('#modal').classList.contains('on')))return;const s=dt/1000;GS.clock+=s;
  if(GS.ev&&GS.ev.k&&!GS.evDone){if((GS.ev.k==='wedding'&&GS.clock>40)||(GS.ev.k==='omakase'&&GS.clock>20)){GS.evDone=1;spawnTable(GS.ev.k)}}
  if(GS.ev&&GS.ev.k==='power'&&!GS.powT&&GS.clock>=SHIFT/2){GS.powT=1;toast(tx(['Der Strom ist wieder da!','The power is back!']))}
@@ -2283,29 +2442,19 @@ function carTick(dt){if(!GS||!GS.car||!GS.open||document.hidden||($('#mCar')&&$(
   if(GS.next<=0&&seated<seats()){spawnGuest();GS.next=25+Math.random()*25;carRefresh()}
   else if(GS.next<=0)GS.next=3}
  crewTick(s);GS.crewT=(GS.crewT||0)+s;if(GS.crewT>3&&!S.game){GS.crewT=0;crewWork()}
- if(!hasUp('cooker')&&GS.pot.g>0)GS.pot.q=Math.max(40,GS.pot.q-s/15);
- GS.guests.forEach(g=>{if(g.st==='wait'){g.pat-=s;if(hasUp('bell')&&!g.rang&&g.pat<g.max*.2){g.rang=1;toast('🔔 '+g.name+tx([' wird ungeduldig',' is getting impatient']))}if(g.pat<=0){const grp=g.gid?GS.guests.filter(x=>x.gid===g.gid&&x.st==='wait'):[g];grp.forEach(x=>{x.st='left';G.car.left++;pushStars(1,x.critic?5:2);GS.log.push({g:x,st:0,left:1})});toast((g.gid?g.name.split(' ')[0]:g.name)+tx([' ist gegangen',' left']));carRefresh()}}});
+ if(GS.emp&&wsbAge()>WSB_FRESH*.6)GS.wsb={n:999,t:performance.now(),q:90};
+ if(!GS.emp&&!hasUp('cooker')&&GS.pot.g>0)GS.pot.q=Math.max(40,GS.pot.q-s/15);
+ GS.guests.forEach(g=>{if(g.st==='wait'){g.pat-=s;if(hasUp('bell')&&!g.rang&&g.pat<g.max*.2){g.rang=1;toast('🔔 '+g.name+tx([' wird ungeduldig',' is getting impatient']))}if(g.pat<=0){const grp=g.gid?GS.guests.filter(x=>x.gid===g.gid&&x.st==='wait'):[g];grp.forEach(x=>{x.st='left';G.car.left++;if(!GS.emp)pushStars(1,x.critic?5:2);GS.log.push({g:x,st:0,left:1})});toast((g.gid?g.name.split(' ')[0]:g.name)+tx([' ist gegangen',' left']));carRefresh()}}});
  if(GS.clock>=SHIFT&&!GS.guests.some(g=>g.st==='wait'||g.st==='cook')&&!S.mini&&!(S.game&&S.game.car))carEnd();
  if($('#bons'))GS.guests.forEach(g=>{const e=document.querySelector(`.pat[data-g="${g.id}"]`);if(e){const f=g.pat/g.max;e.style.width=Math.round(f*100)+'%';e.style.background=f>.4?'#2f7a3a':f>.2?'#c98a1a':'#d2412c'}});
  const h=$('#sheet h2');if(h&&$('#bons')&&!(Math.floor(GS.clock)%1>0)){h.textContent=tx(['Service','Service'])+' · ⏱ '+fmt(Math.max(0,SHIFT-GS.clock))}}
 function bindBons(){document.querySelectorAll('#bons button[data-g]').forEach(b=>b.onclick=()=>carCook(+b.dataset.g))}
 function carRefresh(){const e=$('#bons');if(e&&$('#modal').classList.contains('on')){e.innerHTML=carBons();bindBons()}}
-function carCook(id){const g0=GS.guests[id];if(g0.oma&&!g0.chosen){omaChoose(id);return}if(!hasStock(g0.rec)){notice(tx(['Dafür ist nichts mehr vorrätig – kauf vor der nächsten Schicht mehr ein.','Out of stock for this – buy more before the next shift.']));return}if(powerDown(g0.rec)){notice(tx(['Stromausfall – Fritteuse und Ofen gehen erst in der zweiten Hälfte der Schicht wieder.','Power cut – the fryer and oven only work again in the second half of the shift.']));return}
- const g=GS.guests[id],o={sub:g.rec.s,rec:g.rec,w:g.w,g:g.name,h:g.rec.f?2:0,done:false};
- const need=riceNeed(o);if(GS.pot.g<need){notice(GS.riceT!=null?tx(['Der Reis reicht nicht – der neue Topf ist in ','Not enough rice – the new pot is ready in '])+Math.ceil(GS.riceT)+' s'+tx([' fertig.','.']):tx(['Der Reis reicht nicht – koche einen neuen Topf.','Not enough rice – cook a new pot.']));return}
- GS.pot.g-=need;useStock(g.rec);g.st='cook';GS.cur=id;GS.orders[id]=o;o.startT=performance.now();close();
- fresh(o.sub,effRecipe(o));
- const all=new Set(Object.keys(ING)),tops=new Set(Object.keys(TOP));
- S.game={car:true,lv:CAR_LV,ord:id,w:o.w,limit:0,t0:o.startT,potQ:GS.pot.q,ing:all,top:tops,name:tx(['Mein Laden','My shop']),h:o.h,peek:false,alias:g.alias};
- S.plateStyle=G.plate;S.show=o.rec;if(o.sub!=='reis'){S.phs=S.phs.filter(p=>p!=='rp');S.phase=0}
- withPrep(true);S.prepped={...GS.pool};if(who('prep')){S.phs=S.phs.filter(p=>p!=='prep');S.prepQ=[GS.prepQ||sQ(who('prep'))]}setPhase(0);toast(g.name+': '+(g.alias||g.rec.n))}
-function carAbort(){const id=GS.cur,g=GS.guests[id];if(!g)return;Object.keys(S.prepped||{}).forEach(t=>{const used=S.items.filter(i=>i.type===t).length;GS.pool[t]=Math.max(0,(S.prepped[t]||0)-used)});g.st='wait';g.pat=Math.max(5,g.pat-g.max/3);g.tipLost=true;toast(g.name+tx([' ist verärgert',' is annoyed']));S.game=null;fresh('chu',null);hub()}
-function carDishDone(rows,notes){const g=GS.guests[GS.cur],o=GS.orders[GS.cur];
+function carDishDone(rows,notes){const g=GS.guests[GS.cur],o=GS.orders[GS.cur];if(g.sur&&o.sur){surDone(rows,notes);return}
  if(o.w.length){const ok=o.w.filter(wishOk);rows.push(['Gästewunsch',ok.length/o.w.length*100]);o.w.forEach(w=>{if(!wishOk(w))notes.unshift('Gästewunsch nicht beachtet: '+wishLabel(w)+wishWhy(w))})}
  let tot=rows.reduce((s,r)=>s+clamp(r[1],0,100),0)/rows.length;if(o.w.some(w=>w.k==='al'&&!wishOk(w)))tot-=20;const strict=Math.max(0,carRep()-3)*3+(g.type.strict||0);tot=clamp(tot-strict,0,100);const st=clamp(Math.round(tot/20),1,5);
- Object.keys(S.prepped||{}).forEach(t=>{const used=S.items.filter(i=>i.type===t).length;GS.pool[t]=Math.max(0,(S.prepped[t]||0)-used)});
  const pr=price(g.rec),tip=g.tipLost?0:Math.round(pr*.5*Math.max(0,(st-2)/3)*(g.pat/g.max)*g.type.tip*stageTip()*(inSeason(g.rec)?2:1));
- g.st='done';GS.rev+=pr;GS.tips+=tip;G.car.served++;pushStars(st,g.critic?5:1);if(st>=3)G.car.happy++;if(g.reg)g.reg.v++;let newSig=false;if(st===5){const kk=bkey(g.rec);G.car.sig5[kk]=(G.car.sig5[kk]||0)+1;if(G.car.sig5[kk]===10)newSig=true}GS.log.push({g,st,pr,tip});
+ g.st='done';GS.rev+=pr;GS.tips+=tip;G.car.served++;if(!GS.emp){pushStars(st,g.critic?5:1);if(st>=3)G.car.happy++}if(g.reg)g.reg.v++;let newSig=false;if(st===5&&!GS.emp){const kk=bkey(g.rec);G.car.sig5[kk]=(G.car.sig5[kk]||0)+1;if(G.car.sig5[kk]===10)newSig=true}GS.log.push({g,st,pr,tip});
  const gb=groupBonus(g);if(gb)GS.bonus.push(gb);if(inSeason(g.rec))G.car.seasonServed=(G.car.seasonServed||0)+1;
  const gl=earn(st,'car').concat(glossUnlock(dishKeys()));saveG();
  sheet(`<div class="stars">${'★'.repeat(st)}${'☆'.repeat(5-st)}</div><h2>${g.name}: ${g.rec.n}</h2>${g.alias?`<p>${tx(['„Wie immer“ war: ','“The usual” was: '])}<b>${g.rec.n}</b></p>`:''}${g.critic?`<p><b>${tx(['Das war ein Restaurantkritiker! Seine Wertung zählt fünffach für deinen Ruf.','That was a restaurant critic! The rating counts five times for your reputation.'])}</b></p>`:''}${inSeason(g.rec)?`<p>${season().i} ${tx(['Saisongericht – doppeltes Trinkgeld','Seasonal dish – double tip'])}</p>`:''}${gb?`<p><b>🎉 ${gb}</b></p>`:''}${newSig?`<p><b>⭐ ${tx(['Neues Signaturgericht! Ab jetzt doppelter Preis.','New signature dish! Double price from now on.'])}</b></p>`:''}${g.type.k==='gour'?`<p><small>${tx(['Feinschmecker bewerten strenger.','Gourmets judge more strictly.'])}</small></p>`:''}<p>${Math.round(tot)} ${tx(['Punkte','points'])} · ${pr} ¥${tip?` + ${tip} ¥ ${tx(['Trinkgeld','tip'])}`:''}</p>${gainHTML(gl)}
@@ -2313,15 +2462,6 @@ function carDishDone(rows,notes){const g=GS.guests[GS.cur],o=GS.orders[GS.cur];
  ${notes.length?'<ul>'+[...new Set(notes)].slice(0,3).map(n=>`<li>${n}</li>`).join('')+'</ul>':''}
  <div class="acts"><button class="bt p" id="back2">${tx(['Zurück zum Tresen','Back to the counter'])}</button></div>`);
  $('#back2').onclick=()=>{S.game=null;hub()}}
-function carPrepStation(){close();fresh('chu',null);S.phs=['prep'];S.phase=0;S.game={car:true,carPrep:true,ing:new Set(Object.keys(ING)),top:new Set(),name:tx(['Vorbereitung','Prep'])};withPrep(true);S.prepped={...GS.pool};setPhase(0);toast(tx(['Bereite Zutaten vor, dann „Fertig“.','Prep ingredients, then “Done”.']))}
-function carPrepDone(){if(S.pw&&(S.pw.step>0||S.pw.cnt>0)){toast('Bereite die angefangene Zutat erst fertig vor');return}GS.pool={...S.prepped};S.game=null;fresh('chu',null);hub()}
-function carEnd(){const spoil=[];Object.keys(G.car.stock).forEach(t=>{const a=G.car.stock[t];if(a[1]>0)spoil.push(a[1]+'× '+tx(PNAME[t]));G.car.stock[t]=[0,a[0]]});const buy0=GS.buy||0,bon0=GS.bonus||[],ev0=GS.ev;const C=G.car,worked=GS.crew?C.staff:[],wages=worked.reduce((a,x)=>a+WAGE[x.r],0),proms=[];worked.forEach(st=>{st.sh++;if(st.r<4&&st.r<RCAP[lvl()]&&st.sh>=NEEDSH[st.r]){promote(st);proms.push(st.n+': '+tx(SRANK[st.r]))}});const brY=C.branches.reduce((a,b)=>{const v=branchIncome(b);b.age++;return a+v},0),bonY=GS.bonY||0,gross=GS.rev+GS.tips+bonY+brY,costs=GS.cost+rent()+wages+C.debt,earned=Math.max(0,gross-costs),owed=Math.max(0,costs-gross);if(hasUp('fridge'))C.pool={...GS.pool};const cost0=GS.cost,rent0=rent(),debt0=C.debt;C.debt=owed;const served=GS.log.filter(x=>!x.left).length,left=GS.log.filter(x=>x.left).length,avg=served?GS.log.filter(x=>!x.left).reduce((s,x)=>s+x.st,0)/served:0;
- const ups=stageUp();G.tips+=earned;G.earned=(G.earned||0)+earned;C.revenue+=gross;C.best=Math.max(C.best,earned);C.day++;saveG();const log=GS.log;GS=null;
- sheet(`<h2>${tx(['Abrechnung','Summary'])} · ${tx(['Tag','Day'])} ${C.day}</h2><p>${served} ${tx(['Gäste bedient','guests served'])} · ${left} ${tx(['gegangen','left'])} · Ø ${avg.toFixed(1)} ★</p>
- <div class="srow"><span>${tx(['Umsatz','Revenue'])}</span><b>${gross-bonY-brY-log.reduce((s,x)=>s+(x.tip||0),0)} ¥</b></div><div class="srow"><span>${tx(['Trinkgeld','Tips'])}</span><b>${log.reduce((s,x)=>s+(x.tip||0),0)} ¥</b></div>${bonY?`<div class="srow"><span>${tx(['Ereignis-Bonus','Event bonus'])}</span><b>${bonY} ¥</b></div>`:''}${brY?`<div class="srow"><span>${tx(['Filialen','Branches'])}</span><b>${brY} ¥</b></div>`:''}${buy0?`<div class="srow"><span>${tx(['Einkauf (vorab bezahlt)','Shopping (paid up front)'])}</span><b>${buy0} ¥</b></div>`:''}<div class="srow"><span>${tx(['Miete','Rent'])}</span><b>−${rent0} ¥</b></div>${wages?`<div class="srow"><span>${tx(['Löhne','Wages'])}</span><b>−${wages} ¥</b></div>`:''}${debt0?`<div class="srow"><span>${tx(['Offenes von früher','Owed from before'])}</span><b>−${debt0} ¥</b></div>`:''}<div class="srow"><span><b>${tx(['Gewinn','Profit'])}</b></span><b>${earned} ¥</b></div>${owed?`<p style="color:#d2412c">${tx(['Mindestbetrieb: ','Minimum operation: '])}${owed} ¥ ${tx(['werden gestundet und später abgezogen. Der Laden läuft weiter','are deferred and taken later. The shop keeps running'])}${C.staff.length?tx([' – dein Team hilft erst wieder, wenn alles bezahlt ist.',' – your team helps again once everything is paid.']):'.'}</p>`:''}${ev0&&ev0.k?`<p><b>${tx(EVN[ev0.k].n)}</b>${bon0.length?': '+bon0.join(' · '):ev0.k==='wedding'||ev0.k==='omakase'?tx([' – leider nicht komplett geschafft',' – not quite completed']):''}</p>`:''}${spoil.length?`<p style="color:#d2412c">${tx(['Verdorben','Spoiled'])}: ${spoil.join(', ')}</p>`:''}${proms.length?`<p>⬆ ${proms.join(' · ')}</p>`:''}${ups.map(i=>`<div class="pot"><b>🎉 ${tx(['Neue Ladenstufe','New shop level'])} ${i+1}: ${stgName(i)}</b><div><small>${tx(['Neu','New'])}: ${tx(STG[i].u)}</small></div></div>`).join('')}<div class="srow"><span>${tx(['Ruf','Reputation'])}</span><b>${carRep().toFixed(1)} ★</b></div>
- <ul>${log.map(x=>`<li>${x.g.name}: ${x.g.oma&&!x.g.chosen?'Omakase':x.g.rec.n} – ${x.left?tx(['gegangen','left']):'★'.repeat(x.st)+(x.tip?` +${x.tip} ¥`:'')}</li>`).join('')}</ul>
- <div class="acts"><button class="bt s" id="menu2">${tx(['Menü','Menu'])}</button><button class="bt p" id="nextD">${tx(['Nächster Tag','Next day'])}</button></div>`);
- $('#menu2').onclick=menu;$('#nextD').onclick=carHome}
 
 
 function stats(back){back=back||menu;const X=G.st,C=G.car,top=o=>{const e=Object.entries(o||{}).sort((a,b)=>b[1]-a[1])[0];return e?e:null},hm=t=>{t=Math.round(t||0);const h=Math.floor(t/3600),m=Math.floor(t%3600/60);return h?`${h} h ${m} min`:`${m} min`};
@@ -2335,7 +2475,7 @@ function stats(back){back=back||menu;const X=G.st,C=G.car,top=o=>{const e=Object
  ${sec(tx(['Werkzeug','Tools']),[[tx(['Schleifzüge','Sharpening strokes']),X.strokes||0],[tx(['Wasabi gerieben','Wasabi grated']),X.grates||0],[tx(['Mit stumpfem Messer','With a dull knife']),X.dull||0]])}
  ${sec(tx(['Vorlieben','Favourites']),[[tx(['Meistgemachtes Gericht','Most made dish']),fav?`${fav[0]} (${fav[1]}×)`:'–'],[tx(['Lieblingsfisch','Favourite fish']),fish?`${(ING[fish[0]]&&ING[fish[0]].n)||NIG[fish[0]]||fish[0]} (${fish[1]}×)`:'–'],[tx(['Meistgenutzter Teller','Most used plate']),pl?PLATES[+pl[0]][0]:'–'],[tx(['Häufigste Kategorie','Top category']),cat?(CATS.find(c=>c.k===cat[0])||{n:'–'}).n:'–']])}
  ${sec(tx(['Kampagne','Campaign']),[[tx(['Level mit 5 Sternen','Levels with 5 stars']),pass+'/'+LV.length],[tx(['Spickzettel benutzt','Cheat sheets used']),X.peek||0],[tx(['Gästewünsche erfüllt','Wishes met']),X.wok||0],[tx(['Gästewünsche verfehlt','Wishes missed']),X.wbad||0]])}
- ${carUnlocked()?sec(tx(['Mein Laden','My shop']),[[tx(['Schichten','Shifts']),C.day],[tx(['Gäste bedient','Guests served']),C.served],[tx(['Gäste gegangen','Guests who left']),C.left],[tx(['Umsatz gesamt','Total takings']),C.revenue+' ¥'],[tx(['Beste Schicht','Best shift']),C.best+' ¥'],[tx(['Ruf','Reputation']),carRep().toFixed(1)+' ★'],[tx(['Ladenstufe','Shop level']),(lvl()+1)+' · '+stgName(lvl())],[tx(['Zufriedene Gäste','Happy guests']),C.happy],[tx(['Stammgäste','Regulars']),C.regs.length],[tx(['Signaturgerichte','Signature dishes']),sigCount()+'/'+sigTotal()],[tx(['Filialen','Branches']),C.branches.length],[tx(['Thunfische ersteigert','Tunas won']),C.tuna]]):''}${sec(tx(['Quiz','Quiz']),[[tx(['Runden','Rounds']),G.quiz.rounds],[tx(['Richtige Antworten','Correct answers']),G.quiz.right+' / '+G.quiz.total],[tx(['Bestes Ergebnis','Best score']),G.quiz.best+'/10']])}`);
+ ${carUnlocked()?sec(tx(['Mein Laden','My shop']),[[tx(['Schichten','Shifts']),C.day],[tx(['Gäste bedient','Guests served']),C.served],[tx(['Gäste gegangen','Guests who left']),C.left],[tx(['Umsatz gesamt','Total takings']),C.revenue+' ¥'],[tx(['Beste Schicht','Best shift']),C.best+' ¥'],[tx(['Ruf','Reputation']),carRep().toFixed(1)+' ★'],[tx(['Ladenstufe','Shop level']),(lvl()+1)+' · '+stgName(lvl())],[tx(['Zufriedene Gäste','Happy guests']),C.happy],[tx(['Stammgäste','Regulars']),C.regs.length],[tx(['Signaturgerichte','Signature dishes']),sigCount()+'/'+sigTotal()],[tx(['Filialen','Branches']),C.branches.length],[tx(['Thunfische ersteigert','Tunas won']),C.tuna],[tx(['Eigene Kreationen','Own creations']),(C.cre||[]).length],[tx(['„Überrasch mich“-Gäste','“Surprise me” guests']),C.surN||0]]):''}${sec(tx(['Quiz','Quiz']),[[tx(['Runden','Rounds']),G.quiz.rounds],[tx(['Richtige Antworten','Correct answers']),G.quiz.right+' / '+G.quiz.total],[tx(['Bestes Ergebnis','Best score']),G.quiz.best+'/10']])}`);
  $('#cl').onclick=back}
 
 
@@ -2427,7 +2567,7 @@ function coachInfo(){const k=K(),P=S.cur,R=S.rp,L=S.tut,Rc=S.recipe,lid=L.i,go={
    const cs=[...S.cuts],targets=[];for(let i=1;i<p;i++)targets.push(ROLL.x0+i*600/p);const x=targets.find(t=>!cs.some(c=>Math.abs(c-t)<25))||targets[0];
    return{t:`Wische von oben nach unten quer über die Rolle. Für ${p} Stücke brauchst du ${p-1} Schnitte.`,g:{l:[[x,ROLL.cy-ROLL.r-50],[x,ROLL.cy+ROLL.r+50]]}}}
   case'plate':{const g=new Set(S.plate.map(o=>o.k)),m=['wasabi','ingwer'].filter(x=>!g.has(x));if(m.length)return{t:'Anrichten: Leg Wasabi und Ingwer auf den Teller. Du kannst alles verschieben.',tools:m.map(x=>GAR[x].n)};return{t:'Wunderschön! Tippe auf „Fertig“, um deine Bewertung zu sehen.',next:1}}
-  case'prep':{const nd=(Rc&&Rc.f||[]).filter(t=>PREP[t]&&!(S.prepped[t]>0));if(!nd.length)return{t:'Alles vorbereitet – tippe auf „Weiter“.',next:1};const t=nd[0];
+  case'prep':{if(S.game&&S.game.carPrep&&S.pw)return{t:tx(PS(S.pw.type)[S.pw.step].t),g:prepGuide()};const nd=(Rc&&Rc.f||[]).filter(t=>PREP[t]&&!(S.prepped[t]>0));if(!nd.length)return{t:'Alles vorbereitet – tippe auf „Weiter“.',next:1};const t=nd[0];
    if(!S.pw||S.pw.type!==t)return{t:`Bereite „${ING[t].n}“ vor – wähle die Zutat unten aus.`,tools:[ING[t].n]};return{t:tx(PREP[t][S.pw.step].t),g:prepGuide()}}
   case'slice':if(batch()&&G.knife<60&&needCut().length)return{t:'Dein Messer ist stumpf. Tippe auf „Schleifen“ und zieh die Klinge im grünen Band über den Stein, bis sie wieder scharf ist.',tools:['Schleifen']};if(batch()){const nd=needCut();if(!nd.length)return{t:'Genug geschnitten! Alle Scheiben liegen auf dem kleinen Teller – tippe auf „Weiter“.',next:1};const t=nd[0];
    if(S.sliceT!==t)return{t:`Wähle „${NIG[t]}“ – du kannst mehrere Scheiben auf einmal schneiden.`,tools:[NIG[t]]};
