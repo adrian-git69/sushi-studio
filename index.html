@@ -1094,7 +1094,7 @@ cv.addEventListener('contextmenu',e=>{if(K()!=='plate')return;e.preventDefault()
  if(hit){S.psel=hit}if(rotOK(S.psel)){S.psel.a=(S.psel.a||0)+(e.shiftKey?-.3:.3);dirty=true;renderTools()}});
 cv.addEventListener('wheel',e=>{if(K()!=='plate'||!rotOK(S.psel))return;e.preventDefault();S.psel.a=(S.psel.a||0)+Math.sign(e.deltaY)*.12;dirty=true},{passive:false});
 cv.addEventListener('pointerdown',e=>{
- const p=pt(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}PTRS.set(e.pointerId,p);
+ const p=pt(e);if(e.isPrimary!==false){PTRS.clear();twist=null}try{cv.setPointerCapture(e.pointerId)}catch(_){}PTRS.set(e.pointerId,p);
  if(K()==='plate'&&PTRS.size===2){const[a,b]=[...PTRS.values()];if(!rotOK(S.psel)){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;let best=null,bd=140;S.plate.forEach(o=>{const d=Math.hypot(o.x-mx,o.y-my);if(d<bd&&rotOK(o)){bd=d;best=o}});S.psel=best}}
  if(K()==='plate'&&PTRS.size===2&&rotOK(S.psel)){const[a,b]=[...PTRS.values()];twist={ang:Math.atan2(b.y-a.y,b.x-a.x),a0:S.psel.a||0};drag=null;return}
  if(S.mini){miniDown(p);return}const k=K(),P=S.cur;
@@ -1165,7 +1165,7 @@ cv.addEventListener('pointermove',e=>{
  dirty=true;
 });
 function endDrag(e){
- PTRS.delete(e.pointerId);if(twist){if(PTRS.size<2)twist=null;return}
+ PTRS.delete(e.pointerId);if(twist&&K()!=='plate')twist=null;if(twist){if(PTRS.size<2)twist=null;return}
  if(S.mini){miniUp(pt(e));return}
  if(!drag){return}
  const p=pt(e);
@@ -1195,7 +1195,7 @@ function endDrag(e){
  else if(drag.m==='stir'&&S.stir>=1)updateUI();
  drag=null;dirty=true;
 }
-cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',e=>{PTRS.delete(e.pointerId);twist=null;drag=null});
+cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',e=>{PTRS.delete(e.pointerId);twist=null;drag=null});cv.addEventListener('lostpointercapture',e=>{if(PTRS.has(e.pointerId)){PTRS.delete(e.pointerId);if(PTRS.size<2)twist=null}});
 cv.addEventListener('pointerleave',()=>{if(S.hover){S.hover=null;dirty=true}});
 cv.addEventListener('wheel',e=>{const k=K();if(k==='fill'&&S.sel&&!ING[S.sel.type].sp){e.preventDefault();S.sel.a+=Math.sign(e.deltaY)*.12;dirty=true}if(k==='fish'&&S.cur.fish){e.preventDefault();S.cur.fish.a+=Math.sign(e.deltaY)*.06;dirty=true}},{passive:false});
 addEventListener('keydown',e=>{if($('#modal').classList.contains('on'))return;const k=K();
@@ -1222,7 +1222,7 @@ const HINT={prep:'Zutat wählen und vorbereiten – jede Zutat ergibt 3 Portione
  slice:'Fisch wählen, dann schräg über den Block wischen',marinate:'Fisch wählen · Start und im grünen Bereich stoppen',grill:'Belag wählen · „Grillen“ tippen und im grünen Bereich stoppen',form:'Über den Reis reiben, bis er glatt und oval ist – Größe an die Linie anpassen',fish:'Belag mittig auf den Reis ziehen · optional Wasabi',press:'Fisch antippen zum Andrücken · Garnitur wählen und auftippen',ntorch:'Fisch gedrückt halten und darüber streichen',wrap:'Im Kreis um den Reis wischen, um das Nori-Band zu wickeln',gfill:'Füllung wählen und ins Schiffchen tippen',chop:'Fisch wählen, dann schnell antippen, um zu hacken',mix:'Zutaten wählen und im Kreis rühren'};
 const RPH=['Im Kreis rühren, bis das Wasser klar ist – 3 Spülgänge','Kochen starten – Deckel zu lassen','Sushi-Essig dazugeben (ideal: 3 Schuss)','Mit Schnitten unterheben und fächeln, bis der Reis abgekühlt ist'];
 function hintText(k){if(S.mini)return miniHint();if(k==='top'&&S.recipe&&S.recipe.f&&!(S.recipe.t&&S.recipe.t.length)&&!hidden())return'Keine Toppings in diesem Rezept – einfach weiter';if(k==='prep'&&S.pw)return tx(PS(S.pw.type)[S.pw.step].t);if(k==='rp')return RPH[Math.min(3,S.rp.step)];if(k==='rice'){if(S.kind==='ura'){const Rc=hidden()?null:S.show||S.recipe;if(Rc&&Rc.c&&S.coat!==Rc.c)return`Erst den Mantel: „${COAT[Rc.c]}-Mantel“ wählen`;if(Rc&&!Rc.c)return'Reis bis an alle Ränder verteilen · dieses Rezept hat keinen Mantel';return'Reis bis an alle Ränder verteilen · Mantel links in der Leiste wählen'}if(S.kind==='temaki')return'Reis nur auf das linke Drittel verteilen'}if(k==='fill'&&S.kind==='temaki')return'Zutat antippen – sie liegt schräg auf dem Reis · ziehen · ⟳ drehen';if(k==='fill'&&S.prepOn)return'Vorbereitete Zutat dreimal antippen = ganze Breite · ziehen · ⟳ drehen';return HINT[k]}
-function setPhase(n){if(S)S.serveT=null;try{cv.classList.remove('phf');void cv.offsetWidth;cv.classList.add('phf')}catch(e){}setTimeout(()=>{if(typeof crewPhase==='function'&&GS&&GS.car)crewPhase()},350);setTimeout(()=>{if(K()==='top'&&!S.topNoted&&S.game&&!S.tut&&S.recipe&&!(S.recipe.t&&S.recipe.t.length)&&!hidden()){S.topNoted=1;G.noTop=(G.noTop||0)+1;if(G.noTop<=2)notice('Dieses Rezept braucht keine Toppings – tippe einfach auf „Weiter“.');saveG()}},0);
+function setPhase(n){if(S)S.serveT=null;PTRS.clear();twist=null;try{cv.classList.remove('phf');void cv.offsetWidth;cv.classList.add('phf')}catch(e){}setTimeout(()=>{if(typeof crewPhase==='function'&&GS&&GS.car)crewPhase()},350);setTimeout(()=>{if(K()==='top'&&!S.topNoted&&S.game&&!S.tut&&S.recipe&&!(S.recipe.t&&S.recipe.t.length)&&!hidden()){S.topNoted=1;G.noTop=(G.noTop||0)+1;if(G.noTop<=2)notice('Dieses Rezept braucht keine Toppings – tippe einfach auf „Weiter“.');saveG()}},0);
  S.phase=n;const k=K(),P=S.cur;
  if(k==='roll'){S.sel=null;S.cache.clear();S.endImg=crossImg(pieceData(ROLL.x1-26,ROLL.x1),58)}
  if(k==='plate')buildPlate();
@@ -2591,7 +2591,7 @@ function offerRun(){let d=null;try{d=JSON.parse(lsGet(RUNK)||'null')}catch(e){}i
  $('#rd').onclick=()=>{sheet(`<h2>${tx(['Wirklich verwerfen?','Really discard?'])}</h2><p>${d.car?tx(['Die Schicht wird ohne Abrechnung beendet.','The shift ends without a summary.']):tx(['Der Fortschritt in diesem Level geht verloren.','Progress in this level will be lost.'])}</p><div class="acts"><button class="bt s" id="no">${tx(['Zurück','Back'])}</button><button class="bt p danger" id="yes">${tx(['Verwerfen','Discard'])}</button></div>`);$('#no').onclick=offerRun;$('#yes').onclick=()=>{lsSet(RUNK,null);menu()}};
  $('#rc2').onclick=()=>{try{runRestore(d)}catch(e){lsSet(RUNK,null);toast(tx(['Der Zwischenstand ließ sich leider nicht laden.','Sorry, the saved progress could not be loaded.']));menu()}}}
 let hidAt=0;
-document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=performance.now();if(RUNSAFE)saveRun()}else if(hidAt){const d=performance.now()-hidAt;hidAt=0;
+document.addEventListener('visibilitychange',()=>{if(document.hidden){PTRS.clear();twist=null;drag=null;hidAt=performance.now();if(RUNSAFE)saveRun()}else if(hidAt){const d=performance.now()-hidAt;hidAt=0;
  if(S.game&&S.game.t0)S.game.t0+=d;if(GS&&!GS.car&&GS.cur!=null&&GS.orders[GS.cur]&&GS.orders[GS.cur].startT)GS.orders[GS.cur].startT+=d;if(GS&&GS.car&&GS.orders&&GS.cur!=null&&GS.orders[GS.cur])GS.orders[GS.cur].startT+=d;
  if(S.rp&&S.rp.cooking&&S.rp.t0)S.rp.t0+=d;if(S.tm&&S.tm.run)S.tm.t0+=d;if(GS&&GS.wsb&&GS.wsb.t)GS.wsb.t+=d}});
 addEventListener('pagehide',()=>{if(RUNSAFE)saveRun()});
