@@ -2395,6 +2395,17 @@ function creList(back){const L=G.car.cre;
  $('#cl').onclick=back;document.querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>{const c=L.find(x=>x.id===+b.dataset.dl);sheet(`<h2>${c.n} ${tx(['löschen?','– delete?'])}</h2><div class="acts"><button class="bt s" id="no">${tx(['Behalten','Keep'])}</button><button class="bt p danger" id="yes">${tx(['Löschen','Delete'])}</button></div>`);$('#no').onclick=()=>creList(back);$('#yes').onclick=()=>{G.car.cre=L.filter(x=>x!==c);G.car.menu=G.car.menu.filter(k=>k!==bkey(c));delete IMG['cre:'+c.id];saveIMG();saveG();creList(back)}})}
 
 /* ---------- Laden-Bildschirm & Karte ---------- */
+function lagerView(back){const C=G.car,inv=C.inv.filter(b=>!b.pend),pend=C.inv.filter(b=>b.pend),keys=[...new Set(C.inv.map(b=>b.t))];
+ const grp=[['basic',['Grundbedarf','Basics']],['fish',['Fisch & Meeresfrüchte','Fish & seafood']],['veg',['Gemüse, Obst & Co.','Vegetables, fruit & more']],['top',['Toppings, Soßen & Rogen','Toppings, sauces & roe']]];
+ const row=t=>{const q=invQty(t),today=inv.filter(b=>b.t===t&&b.exp<=C.day).reduce((a,b)=>a+b.n,0),pn=pend.filter(b=>b.t===t).reduce((a,b)=>a+b.n,0),qs=inv.filter(b=>b.t===t&&b.q!=null).map(b=>b.q),qa=qs.length?Math.round(qs.reduce((a,b)=>a+b,0)/qs.length):null;
+  return`<div class="srow"><span>${invName(t)}${qa!=null?` <small>· ${tx(['Qualität','quality'])} ${qa}</small>`:''}${today?` <small style="color:#d2412c">· ${today} ${tx(['nur noch heute','today only'])}</small>`:''}${pn?` <small>· ${pn} ${tx(['noch vorzubereiten','still to prep'])}</small>`:''}</span><b>${q}</b></div>`};
+ const cand=shopCand().filter(r=>needDev(r).every(hasUp)).map(r=>({r,n:dishesLeft(r)})).sort((a,b)=>b.n-a.n||a.r.n.localeCompare(b.r.n));
+ sheet(`<button class="x" id="cl">←</button><h2>📦 ${tx(['Lager','Stock'])}</h2>
+ ${keys.length?grp.map(([c,n])=>{const ks=keys.filter(t=>invCat(t)===c).sort((a,b)=>invName(a).localeCompare(invName(b)));return ks.length?`<p class="chap">${tx(n)}</p>${ks.map(row).join('')}`:''}).join(''):`<p>${tx(['Leer – zeit für den Einkauf.','Empty – time to go shopping.'])}</p>`}
+ <p class="chap">${tx(['Was du damit machen kannst','What you can make with it'])}</p>
+ ${cand.map(({r,n})=>`<div class="srow"><span><b>${r.n}</b> <small>${SUBS[r.s].n}${n?'':' · '+tx(['es fehlt: ','missing: '])+missingFor(r).join(', ')}</small></span><b style="color:${n?'#2f7a3a':'#b9aa94'}">${n}×</b></div>`).join('')}
+ ${pend.length?`<p><small>${tx(['Noch nicht vorbereitete Ware zählt erst nach dem Vorbereiten mit.','Goods not yet prepped only count once they are prepped.'])}</small></p>`:''}`);
+ $('#cl').onclick=back}
 function carHome(){if(!carUnlocked()){sheet(`<button class="x" id="cl">←</button><h2>${tx(['Mein eigener Laden','My own shop'])}</h2><p>${tx(['Bestehe zuerst die Meisterprüfung in „Der Weg zum Itamae“.','Pass the master exam in “The way to itamae” first.'])}</p>`);$('#cl').onclick=menu;return}
  if(GS&&GS.car){hub();return}
  if(isEmp()){empHome();return}
@@ -2402,9 +2413,9 @@ function carHome(){if(!carUnlocked()){sheet(`<button class="x" id="cl">←</butt
  sheet(`<button class="x" id="cl">←</button><h2>${tx(['Mein eigener Laden','My own shop'])}</h2>
  <p>${tx(['Tag','Day'])} ${C.day+1} · ${tx(['Ruf','Reputation'])} ${carRep().toFixed(1)} ★ · ${G.tips} ¥</p>${shopFront()}${stageBox()}${auctionBox()}${evBox()}
  ${C.debt?`<p style="color:#d2412c">${tx(['Offen','Owed'])}: ${C.debt} ¥ – ${tx(['wird von den nächsten Gewinnen abgezogen','taken from the next profits'])}</p>`:''}<div class="acts"><button class="bt s" id="ups">${tx(['Ausbau','Upgrades'])}</button><button class="bt s" id="stf">${tx(['Personal','Staff'])} (${C.staff.length})</button><button class="bt s" id="dec">${tx(['Einrichtung','Furnishing'])}</button><button class="bt s" id="sig">⭐ ${sigCount()}/${sigTotal()}</button><button class="bt s" id="cre">✨ ${tx(['Kreationen','Creations'])} (${C.cre.length})</button></div>${C.branches.length?`<p><small>${tx(['Filialen','Branches'])}: ${C.branches.map(b=>'Sushi '+b.n+' (+'+branchIncome(b)+' ¥)').join(' · ')}</small></p>`:''}
- <div class="pot"><b>${tx(['Lager','Stock'])}</b><div><small>${kinds?kinds+' '+tx(['Zutaten vorrätig','ingredients in stock'])+(soon?` · ${soon} ${tx(['Portionen nur noch heute gut','portions only good today'])}`:''):tx(['Leer – zeit für den Einkauf.','Empty – time to go shopping.'])}</small></div></div>
+ <div class="pot" id="lager" style="cursor:pointer"><b>📦 ${tx(['Lager','Stock'])} ›</b><div><small>${kinds?kinds+' '+tx(['Zutaten vorrätig','ingredients in stock'])+(soon?` · ${soon} ${tx(['Portionen nur noch heute gut','portions only good today'])}`:''):tx(['Leer – zeit für den Einkauf.','Empty – time to go shopping.'])}</small></div></div>
  <div class="acts"><button class="bt p" id="shop">🛒 ${tx(['Einkaufen','Go shopping'])}</button></div>`);
- $('#cl').onclick=menu;$('#shop').onclick=()=>{CART={};carShop()};$('#ups').onclick=carUpgrades;$('#stf').onclick=carStaff;$('#dec').onclick=carDeco;$('#sig').onclick=carSig;$('#cre').onclick=()=>creList(carHome);if($('#auc'))$('#auc').onclick=auction}
+ $('#cl').onclick=menu;$('#lager').onclick=()=>lagerView(carHome);$('#shop').onclick=()=>{CART={};carShop()};$('#ups').onclick=carUpgrades;$('#stf').onclick=carStaff;$('#dec').onclick=carDeco;$('#sig').onclick=carSig;$('#cre').onclick=()=>creList(carHome);if($('#auc'))$('#auc').onclick=auction}
 function carStart(){const C=G.car,emp=isEmp();
  const bossMenu=()=>{const c=shopCand().slice();for(let i=c.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j],c[i]]}return c.slice(0,4)};
  GS={car:true,emp,lv:CAR_LV,orders:[],guests:[],menu:emp?bossMenu():[],pot:emp?{g:1e7,q:85}:{g:0,q:85},cur:null,tipsEarned:0,wsb:emp?{n:999,t:performance.now(),q:90}:{n:0,t:0,q:0},pool:{},open:false,clock:0,next:5,rev:0,tips:0,cost:0,log:[],crew:!emp&&C.staff.length>0&&C.debt<=150,riceT:null,ev:emp?{k:null}:dayEvent(),buy:0,bonus:[],tuna:!emp&&C.tunaDay===C.day};
@@ -2421,16 +2432,17 @@ function carHub(){if(S.game&&!S.game.car)S.game=null;if(S.game&&S.game.car&&!S.m
  const pendBox=emp?'':`<div class="pot"><b>✂ ${tx(['Ware vorbereiten','Prep your goods'])}</b>${pend.length?pend.map(t=>`<div style="display:flex;align-items:center;gap:8px;margin-top:6px"><span style="flex:1">${invName(t)} · ${G.car.inv.filter(b=>b.t===t&&b.pend).reduce((a,b)=>a+b.n,0)} ${tx(['Port.','port.'])}</span><button class="bt s" data-pz="${t}">${tx(['Vorbereiten','Prep'])}</button></div>`).join(''):`<div><small>${tx(['Alles vorbereitet.','Everything is prepped.'])}</small></div>`}</div>`;
  if(!GS.open){
   sheet(`<h2>${emp?tx(['Gleich geht’s los','Almost time']):tx(['Vorbereitung','Prep'])}</h2><p>${emp?tx(['Meister Tanaka hat schon alles vorbereitet. Schleif dein Messer, wenn du magst – dann geht die Schicht los.','Master Tanaka has already prepped everything. Sharpen your knife if you like – then the shift begins.']):tx(['Keine Uhr, keine Gäste. Bereite alles vor, was du gekauft hast, koch Reis und reib Wasabi – dann legst du die Karte fest.','No clock, no guests. Prep everything you bought, cook rice and grate wasabi – then set the menu.'])}</p>${emp?'':evBox()}${pendBox}${tools}${emp?carMenuBoard():''}
-  <div class="acts"><button class="bt s" id="quit">${tx(['Zurück','Back'])}</button>${emp?`<button class="bt p" id="open">${tx(['Schicht beginnen','Start the shift'])}</button>`:`<button class="bt p" id="msel" ${pend.length?'disabled':''} data-why="${tx(['Bereite erst alle gekaufte Ware vor.','Prep all the goods you bought first.'])}">${tx(['Weiter: Karte festlegen','Next: set the menu'])}</button>`}</div>`)}
+  <div class="acts"><button class="bt s" id="quit">${tx(['Zurück','Back'])}</button>${emp?'':`<button class="bt s" id="lag2">📦 ${tx(['Lager','Stock'])}</button>`}${emp?`<button class="bt p" id="open">${tx(['Schicht beginnen','Start the shift'])}</button>`:`<button class="bt p" id="msel" ${pend.length?'disabled':''} data-why="${tx(['Bereite erst alle gekaufte Ware vor.','Prep all the goods you bought first.'])}">${tx(['Weiter: Karte festlegen','Next: set the menu'])}</button>`}</div>`)}
  else{const left=Math.max(0,SHIFT-GS.clock);
   sheet(`<h2>${tx(['Service','Service'])} · ⏱ ${fmt(left)}</h2><p>${tx(['Tippe auf einen Bon, um ihn zuzubereiten.','Tap an order to prepare it.'])}</p>
-  <div id="ctr">${counterStrip()}</div><div class="rl" id="bons">${carBons()}</div>${emp?'':evBox()}${tools}${carMenuBoard()}<div class="acts"><button class="bt s" id="gl">${tx(['Glossar','Glossary'])}</button><button class="bt s" id="endS">${tx(['Schicht beenden','End shift'])}</button></div>`);
+  <div id="ctr">${counterStrip()}</div><div class="rl" id="bons">${carBons()}</div>${emp?'':evBox()}${tools}${carMenuBoard()}<div class="acts"><button class="bt s" id="gl">${tx(['Glossar','Glossary'])}</button>${emp?'':`<button class="bt s" id="lag3">📦 ${tx(['Lager','Stock'])}</button>`}<button class="bt s" id="endS">${tx(['Schicht beenden','End shift'])}</button></div>`);
   $('#endS').onclick=()=>{sheet(`<h2>${tx(['Schicht vorzeitig beenden?','End the shift early?'])}</h2><p>${tx(['Wartende Gäste gehen ohne zu zahlen. Was du bisher verdient hast, bleibt.','Waiting guests leave without paying. What you have earned so far stays.'])}</p><div class="acts"><button class="bt s" id="no">${tx(['Weiterarbeiten','Keep working'])}</button><button class="bt p danger" id="yes">${tx(['Beenden','End'])}</button></div>`);$('#no').onclick=hub;$('#yes').onclick=()=>{GS.clock=SHIFT;GS.guests.forEach(g=>{if(g.st==='wait'){g.st='left';G.car.left++;if(!GS.emp)pushStars(1,g.critic?5:2);GS.log.push({g,st:0,left:1})}});carEnd()}};
-  bindBons();$('#gl').onclick=()=>glossary(hub,'rec')}
+  bindBons();$('#gl').onclick=()=>glossary(hub,'rec');if($('#lag3'))$('#lag3').onclick=()=>lagerView(hub)}
  if($('#cook'))$('#cook').onclick=()=>{if(!invQty('reis'))return;invTake('reis',1);G.st.pots=G.st.pots||0;cookPot()};
  $('#shp').onclick=()=>{close();startMini('sharp',hub)};
  if($('#grt'))$('#grt').onclick=()=>{if(!invQty('wurzel'))return;invTake('wurzel',1);close();startMini('grate',hub)};
  document.querySelectorAll('[data-pz]').forEach(b=>b.onclick=()=>carPrepStation(b.dataset.pz));
+ if($('#lag2'))$('#lag2').onclick=()=>lagerView(hub);
  if($('#msel'))$('#msel').onclick=()=>{if(invPend().length)return;carMenuSel()};
  if($('#open'))$('#open').onclick=()=>{GS.open=true;GS.next=4;hub()};
  if($('#quit'))$('#quit').onclick=()=>{if(!emp&&GS.buy){notice(tx(['Der Einkauf ist schon bezahlt – die Ware bleibt im Lager.','The shopping is already paid for – the goods stay in stock.']))}GS=null;saveRun();carHome()};markSafe()}
@@ -2439,7 +2451,7 @@ function carCook(id){const g0=GS.guests[id];if(g0.sur){if(!surPossible()){notice
  const need=riceNeed(o);if(GS.pot.g<need){notice(GS.riceT!=null?tx(['Der Reis reicht nicht – der neue Topf ist in ','Not enough rice – the new pot is ready in '])+Math.ceil(GS.riceT)+' s'+tx([' fertig.','.']):tx(['Der Reis reicht nicht – koche einen neuen Topf.','Not enough rice – cook a new pot.']));return}
  unsafe();GS.pot.g-=need;const used=useStock(g.rec);g.st='cook';GS.cur=id;GS.orders[id]=o;o.startT=performance.now();close();
  fresh(o.sub,effRecipe(o));
- const all=new Set(Object.keys(ING)),tops=new Set(Object.keys(TOP));
+ const usedK=Object.keys(useOf(g.rec)),inStock=t=>GS.emp||invQty(t)>0||usedK.includes(t),all=new Set(Object.keys(ING).filter(inStock)),tops=new Set(Object.keys(TOP).filter(inStock));
  S.game={car:true,lv:CAR_LV,ord:id,w:o.w,limit:0,t0:o.startT,potQ:GS.pot.q,ing:all,top:tops,name:GS.emp?tx(BOSS):tx(['Mein Laden','My shop']),h:o.h,peek:false,alias:g.alias,learn:lrn?learnN(g.rec)+1:0,preS:GS.emp?null:used.pq};
  S.plateStyle=G.plate;S.show=o.rec;if(o.sub!=='reis'){S.phs=S.phs.filter(p=>p!=='rp');S.phase=0}
  S.prepOn=false;S.prepped={};S.prepQ=used.all;S.carPQ=used.all.length>0;setPhase(0);toast(g.name+': '+(g.alias||g.rec.n))}
