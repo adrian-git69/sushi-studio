@@ -830,7 +830,7 @@ function drawCross(c,cx,cy,R,pd){
  if(pd.fry>0){const d=pd.fry,col=d<.55?`rgb(${240-d*60|0},${220-d*80|0},${150-d*120|0})`:d<.9?'#d6973a':'#6b3a12';c.strokeStyle=col;c.lineWidth=R*.12;shp(c,cx,cy,R*1.0,sq);c.stroke();
   if(pd.panko){for(let i=0;i<60;i++){const a=Rn()*TAU;c.fillStyle=Rn()<.5?'#f3d08a':'#c98a3c';circ(c,cx+Math.cos(a)*R*(1+Rn()*.08),cy+Math.sin(a)*R*(1+Rn()*.08),R*.035);c.fill()}}}
  let L=0;
- for(const t of pd.tops){const d=TOP[t],rad=R*1.07+L*R*.16;
+ for(const t of pd.tops){const d=TOP[t];if((d.sl||d.bl)&&L>=3)continue;const rad=R*Math.min(1.42,1.07+L*.14);
   if(d.sl||d.bl){const sp=d.bl?.4:Math.min(.46,(d.w||50)/140);c.lineCap='round';c.lineWidth=R*(d.bl?.26:.17);c.strokeStyle=d.c;c.beginPath();c.arc(cx,cy,rad,-Math.PI*(.5+sp),-Math.PI*(.5-sp));c.stroke();
    if(t==='lachs'||t==='hamachi'){c.strokeStyle=t==='lachs'?'rgba(255,230,215,.8)':'#c4545e';c.lineWidth=R*.03;c.beginPath();c.arc(cx,cy,rad+(t==='hamachi'?R*.06:0),-Math.PI*(.5+sp*.9),-Math.PI*(.5-sp*.9));c.stroke()}
    if(t==='saba'){c.strokeStyle='#22344d';c.lineWidth=R*.05;c.beginPath();c.arc(cx,cy,rad+R*.05,-Math.PI*(.5+sp*.95),-Math.PI*(.5-sp*.95));c.stroke()}
@@ -844,7 +844,7 @@ function drawCross(c,cx,cy,R,pd){
  c.strokeStyle='rgba(255,255,255,.1)';c.lineWidth=1.5;shp(c,cx,cy,R-1,sq);c.stroke();
 }
 function crossImg(pd,R){const k=mk(Math.ceil(R*3.2)*2,Math.ceil(R*3.2)*2),c=k.getContext('2d');c.scale(2,2);drawCross(c,R*1.6,R*1.6,R,pd);return k}
-function crossFor(a,b,R){const pd=pieceData(a,b),k='img'+R+'|'+a.toFixed(1)+'|'+b.toFixed(1)+'|'+topsSig(a,b)+'|'+S.square+'|'+S.fry.d.toFixed(2);if(!S.cache.has(k))S.cache.set(k,crossImg(pd,R));return S.cache.get(k)}
+function crossFor(a,b,R,nt){const pd0=pieceData(a,b),pd=nt?{...pd0,tops:[]}:pd0,k=(nt?'nt':'')+'img'+R+'|'+a.toFixed(1)+'|'+b.toFixed(1)+'|'+topsSig(a,b)+'|'+S.square+'|'+S.fry.d.toFixed(2);if(!S.cache.has(k))S.cache.set(k,crossImg(pd,R));return S.cache.get(k)}
 
 /* ================= Rollen-Szene ================= */
 function drawFlat(c,handles,side){
@@ -907,7 +907,7 @@ function drawTop(c,t,cy,r){
 }
 function burnOver(c,a,b,cy,r){for(let i=0;i<60;i++){const v=S.burn[i];if(v<.02)continue;const x0=ROLL.x0+i*10;if(x0+10<a||x0>b)continue;c.fillStyle=`rgba(110,50,8,${Math.min(.6,v*.55)})`;c.fillRect(Math.max(a,x0),cy-r,10,r*1.7);if(v>1.05){const R=rng(i);c.fillStyle='rgba(25,12,4,.75)';for(let k=0;k<(v-1)*18;k++){circ(c,x0+R()*10,cy-r*.8+R()*r*1.4,2+R()*2.5);c.fill()}}}}
 function segs(){const cs=[...S.cuts].sort((a,b)=>a-b),o=[];let p=ROLL.x0;for(const x of cs){o.push([p,x]);p=x}o.push([p,ROLL.x1]);return o}
-function segPaint(c,a,b,cy,r,rad,sq){band(c,a,b,cy,r,rad);c.save();rr(c,a,cy-r-20,b-a,2*r+40,4);c.clip();for(const t of S.tops)drawTop(c,t,cy,r);burnOver(c,a,b,cy,r);c.restore();endCap(c,crossFor(Math.max(a,b-24),b,58),b,cy,r*sq)}
+function segPaint(c,a,b,cy,r,rad,sq){band(c,a,b,cy,r,rad);c.save();rr(c,a,cy-r-20,b-a,2*r+40,4);c.clip();for(const t of S.tops)drawTop(c,t,cy,r);burnOver(c,a,b,cy,r);c.restore();endCap(c,crossFor(Math.max(a,b-24),b,58,true),b,cy,r*sq)}
 let CUTL=null;
 function cutLayer(sg,n,cy,r,sq){let tx2=0,bs=0;for(const t of S.tops)tx2+=t.x*7+(t.seed||0);for(let i=0;i<60;i++)bs+=S.burn[i];const key=sg.map(x=>x[0].toFixed(1)+'-'+x[1].toFixed(1)).join(',')+'|'+S.tops.length+'|'+tx2.toFixed(1)+'|'+bs.toFixed(4)+'|'+S.square+'|'+S.fry.d.toFixed(3)+'|'+S.fry.batter+'|'+S.fry.panko+'|'+S.coat+'|'+cv.width+'x'+cv.height+'|'+DPR+'|'+SC+'|'+OX+'|'+OY;
  if(CUTL&&CUTL.key===key&&CUTL.S===S)return CUTL.c;
@@ -919,7 +919,7 @@ function drawRollPieces(c,k){const sg=segs(),n=sg.length,{cy,r}=ROLL,sq=S.square
  else sg.forEach(([a,b],i)=>{const off=n>1?(i-(n-1)/2)*8:0;c.save();c.translate(off,0);
   band(c,a,b,cy,r,n>1?4:r*.25);
   c.save();rr(c,a,cy-r-20,b-a,2*r+40,4);c.clip();for(const t of S.tops)drawTop(c,t,cy,r);burnOver(c,a,b,cy,r);c.restore();
-  endCap(c,crossFor(Math.max(a,b-24),b,58),b,cy,r*sq);c.restore()});
+  endCap(c,crossFor(Math.max(a,b-24),b,58,true),b,cy,r*sq);c.restore()});
  if(k==='cut'){c.fillStyle='rgba(255,255,255,.75)';c.font='700 15px "M PLUS Rounded 1c",sans-serif';c.textAlign='center';
   sg.forEach(([a,b],i)=>{const off=n>1?(i-(n-1)/2)*8:0;c.fillText(Math.round((b-a)/600*21*10)/10+' cm',(a+b)/2+off,cy+r+36)});c.textAlign='start'}}
 
