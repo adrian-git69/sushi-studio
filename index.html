@@ -29,6 +29,9 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 </style>
 </head>
 <body>
+<div id="boot" style="position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#f6ecdc;color:#3a2a1e;font:600 17px system-ui,-apple-system,sans-serif;transition:opacity .35s">
+<style>#boot.off{opacity:0;pointer-events:none}#boot .spn{width:44px;height:44px;border-radius:50%;border:5px solid #e6d3b8;border-top-color:#c0392b;animation:bspin .9s linear infinite}@keyframes bspin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){#boot .spn{animation-duration:3s}}</style>
+<div style="font-size:42px">🍣</div><div style="font-size:24px;font-weight:800">Sushi Studio</div><div class="spn"></div><div id="bootMsg" style="font-weight:500;font-size:15px;opacity:.8">Lade …</div><div id="bootVer" style="font-weight:400;font-size:12px;opacity:.5"></div></div>
 <style>
 #app{display:flex;flex-direction:column;height:100dvh;max-width:1100px;margin:0 auto;padding-top:env(safe-area-inset-top)}
 header{display:flex;align-items:center;gap:10px;padding:8px 12px 4px}
@@ -2082,10 +2085,10 @@ const UPS=[
  {k:'torch',lv:1,n:['Brenner','Torch'],y:500,dev:1,d:['Schaltet geflämmte Gerichte frei','Unlocks seared dishes']},
  {k:'oven',lv:4,n:['Ofen','Oven'],y:700,dev:1,d:['Schaltet überbackene Gerichte frei','Unlocks baked dishes']},
  {k:'cool',lv:4,n:['Kühltheke','Cold counter'],y:900,dev:1,d:['Schaltet Premium-Fisch frei: Toro, Uni, Ikura, Engawa','Unlocks premium fish: toro, uni, ikura, engawa']},
- {k:'seat6',lv:4,n:['6 Plätze am Tresen','6 counter seats'],y:1000,d:['Mehr Gäste gleichzeitig, Karte bis 8 Gerichte, Miete 60 ¥','More guests at once, menu up to 8 dishes, rent 60 ¥']},
- {k:'seat8',lv:7,n:['8 Plätze am Tresen','8 counter seats'],y:2500,req:'seat6',d:['Noch mehr Gäste, Karte bis 10 Gerichte, Miete 120 ¥','Even more guests, menu up to 10 dishes, rent 120 ¥']}];
+ {k:'seat6',lv:4,n:['6 Plätze am Tresen','6 counter seats'],y:1000,d:['Mehr Gäste gleichzeitig, Karte +2 Gerichte, Miete 60 ¥','More guests at once, menu +2 dishes, rent 60 ¥']},
+ {k:'seat8',lv:7,n:['8 Plätze am Tresen','8 counter seats'],y:2500,req:'seat6',d:['Noch mehr Gäste, Karte +4 statt +2 Gerichte, Miete 120 ¥','Even more guests, menu +4 instead of +2 dishes, rent 120 ¥']}];
 const hasUp=k=>!!G.car.up[k];
-const seats=()=>hasUp('seat8')?8:hasUp('seat6')?6:4,menuMax=()=>({4:6,6:8,8:10})[seats()],rent=()=>({4:20,6:60,8:120})[seats()];
+const seats=()=>hasUp('seat8')?8:hasUp('seat6')?6:4,MENU_BASE=[6,6,7,8,9,10,11,12,13,14],menuMax=()=>MENU_BASE[Math.min(9,(G.car&&G.car.lvl)||0)]+({4:0,6:2,8:4})[seats()],MENU_MIN=4,rent=()=>({4:20,6:60,8:120})[seats()];
 const PREM={toro:6,uni:8,ikura:6,engawa:5,trueffelmayo:4};
 const rKeys=r=>[...(r.f||[]),...(r.t||[]),...(r.o||[]).map(o=>o.t)];
 function needDev(r){const D=SUBS[r.s],ph=D.ph,out=[];if(D.fry||r.fry||ph.includes('fry'))out.push('fryer');
@@ -2186,7 +2189,7 @@ function spawnGuest(){const rep=carRep(),L=lvl(),seated=GS.guests.filter(g=>(g.s
  if(k==='crit'){GS.critic=true;const r=rnd(menu);add({name:name(),rec:r,w:carWish(r,wch),type:GT.crit,critic:true});toast(tx(['Neuer Gast','New guest']));return}
  const r=rnd(menu);add({name:name(),rec:r,w:carWish(r,wch),type:GT[k]});toast(tx(['Neuer Gast','New guest']))}
 function stageBox(){const C=G.car,i=lvl(),N=STG[i+1];
- return`<div class="pot"><b>${tx(['Stufe','Level'])} ${i+1} · ${stgName(i)}</b>${i>=9?' · '+tx(['Titel: Shokunin','Title: Shokunin']):''}${N?`<div style="margin-top:6px"><small>${tx(['Nächste Stufe','Next level'])}: ${stgName(i+1)} – ${tx(['Ruf','reputation'])} ${N.rep.toFixed(1)} ★ (${tx(['jetzt','now'])} ${carRep().toFixed(1)}) · ${N.h} ${tx(['zufriedene Gäste','happy guests'])} (${tx(['jetzt','now'])} ${C.happy})</small></div><div class="bar"><i style="width:${Math.round(Math.min(1,C.happy/N.h)*100)}%"></i></div><small>${tx(['Schaltet frei','Unlocks'])}: ${tx(N.u)}</small>`:''}</div>`}
+ return`<div class="pot"><b>${tx(['Stufe','Level'])} ${i+1} · ${stgName(i)}</b>${i>=9?' · '+tx(['Titel: Shokunin','Title: Shokunin']):''}${N?`<div style="margin-top:6px"><small>${tx(['Nächste Stufe','Next level'])}: ${stgName(i+1)} – ${tx(['Ruf','reputation'])} ${N.rep.toFixed(1)} ★ (${tx(['jetzt','now'])} ${carRep().toFixed(1)}) · ${N.h} ${tx(['zufriedene Gäste','happy guests'])} (${tx(['jetzt','now'])} ${C.happy})</small></div><div class="bar"><i style="width:${Math.round(Math.min(1,C.happy/N.h)*100)}%"></i></div><small>${tx(['Schaltet frei','Unlocks'])}: ${tx(N.u)}${MENU_BASE[i+1]>MENU_BASE[i]?' · '+tx(['Karte +','menu +'])+(MENU_BASE[i+1]-MENU_BASE[i]):''}</small>`:''}<div><small>📜 ${tx(['Karte','Menu'])}: ${MENU_MIN}–${menuMax()} ${tx(['Gerichte','dishes'])}</small></div></div>`}
 
 /* ---------- Etappe C2: Ereignisse, Einkauf, Saison ---------- */
 const tunaOn=()=>!!(GS&&GS.tuna);
@@ -2321,12 +2324,12 @@ function carPlan(){const C=G.car,cand=shopCand().filter(r=>needDev(r).every(hasU
  if(!PLAN){PLAN={};const base=C.menu.filter(k=>cand.some(r=>bkey(r)===k));base.slice(0,menuMax()).forEach(k=>PLAN[k]=3)}
  const n=Object.values(PLAN).filter(Boolean).length;
  sheet(`<button class="x" id="cl">←</button><h2>📋 ${tx(['Für Gerichte einkaufen','Shop for dishes'])}</h2><p>${tx(['Stell ein, wie oft du jedes Gericht machen willst. Was fehlt, kommt in Packungen in den Korb – dein Lager wird abgezogen. Die gewählten Gerichte stehen später schon auf der Karte.','Set how many times you want to make each dish. Whatever is missing goes into the basket in packs – your stock is deducted. The chosen dishes will be pre-selected on the menu later.'])}</p>
- <p><small>${tx(['Auf die Karte passen','The menu holds'])} ${menuMax()} ${tx(['Gerichte','dishes'])} · ${tx(['gewählt','chosen'])}: ${n}</small></p>
+ <p><small>${tx(['Gewählt','Chosen'])}: ${n} ${tx(['Gerichte','dishes'])}${n>menuMax()?' · '+tx(['auf die Karte passen später','the menu later holds'])+' '+menuMax()+' – '+tx(['du wählst dann aus','you pick from them then']):''}</small></p>
  ${cand.map(r=>{const k=bkey(r),c=PLAN[k]||0,have=dishesLeft(r);return`<div class="duty"><div><b>${isSig(r)?'⭐ ':''}${inSeason(r)?season().i+' ':''}${r.n}</b><small>${SUBS[r.s].n} · ${price(r)} ¥ · ${tx(['mit Lager','from stock'])}: ${have}×</small></div><div style="display:flex;align-items:center;gap:6px;justify-content:flex-end"><button class="bt s" data-pm="${k}" ${c?'':'disabled'}>−</button><b style="min-width:22px;text-align:center">${c}×</b><button class="bt s" data-pp="${k}">+</button></div></div>`}).join('')}
  <div class="acts"><button class="bt s" id="pclr">${tx(['Alles auf 0','All to 0'])}</button><button class="bt p" id="pgo" ${n?'':'disabled'} data-why="${tx(['Wähle mindestens ein Gericht.','Choose at least one dish.'])}">${tx(['In den Korb','Into the basket'])}</button></div>`);
  const keep=()=>{const y=$('#sheet').scrollTop;carPlan();$('#sheet').scrollTop=y};
  $('#cl').onclick=()=>carShop();$('#pclr').onclick=()=>{PLAN={};keep()};
- document.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>{const k=b.dataset.pp;if(!PLAN[k]&&Object.values(PLAN).filter(Boolean).length>=menuMax()){notice(tx(['Mehr Gerichte passen nicht auf die Karte.','No more dishes fit on the menu.']));return}PLAN[k]=Math.min(30,(PLAN[k]||0)+1);keep()});
+ document.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>{const k=b.dataset.pp;PLAN[k]=Math.min(30,(PLAN[k]||0)+1);keep()});
  document.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{const k=b.dataset.pm;PLAN[k]=Math.max(0,(PLAN[k]||0)-1);if(!PLAN[k])delete PLAN[k];keep()});
  $('#pgo').onclick=()=>{const bl=planFill(PLAN);C.plan={day:C.day,keys:Object.keys(PLAN).filter(k=>PLAN[k])};saveG();carShop();if(bl.length)notice(tx(['Heute nicht lieferbar: ','Not available today: '])+bl.join(', '))}}
 /* Verderb-Hinweis */
@@ -2353,14 +2356,15 @@ function carShop(){const C=G.car,cand=shopCand().filter(r=>needDev(r).every(hasU
 function carMenuSel(){const C=G.car,cand=shopCand(),avail=r=>needDev(r).every(hasUp),okK=k=>{const r=cand.find(x=>bkey(x)===k);return r&&avail(r)&&dishesLeft(r)>0};
  const suggest=()=>{const sp=spoilSoon();return cand.filter(r=>avail(r)&&dishesLeft(r)>0).map(r=>{const u=useOf(r);let sc=Math.min(dishesLeft(r),8);Object.keys(u).forEach(t=>{if(sp[t]&&!BASIC[t])sc+=6});if(isSig(r))sc+=3;if(inSeason(r))sc+=3;sc+=price(r)/100;return{k:bkey(r),sc}}).sort((a,b)=>b.sc-a.sc).slice(0,menuMax()).map(x=>x.k)};
  let sel=(C.plan&&C.plan.day===C.day?C.plan.keys:C.menu).filter(k=>{const r=cand.find(x=>bkey(x)===k);return r&&avail(r)&&dishesLeft(r)>0}).slice(0,menuMax());
- const draw=()=>{sheet(`<button class="x" id="cl">←</button><h2>${tx(['Karte für heute','Today’s menu'])} (${sel.length}/${menuMax()})</h2><p>${tx(['Nur was du vorrätig hast, kann auf die Karte. Die Zahl zeigt, wie oft das Gericht mit deinem Lager machbar ist.','Only what you have in stock can go on the menu. The number shows how many times the dish can be made from your stock.'])}</p>${spoilBox()}
+ const need=Math.max(1,Math.min(MENU_MIN,cand.filter(r=>avail(r)&&dishesLeft(r)>0).length));
+ const draw=()=>{sheet(`<button class="x" id="cl">←</button><h2>${tx(['Karte für heute','Today’s menu'])} (${sel.length}/${menuMax()})</h2><p><small>${tx(['Mindestens','At least'])} ${need} ${tx(['Gerichte','dishes'])}${need<MENU_MIN?' – '+tx(['mehr gibt dein Lager gerade nicht her','your stock doesn’t allow more right now']):''}</small></p><p>${tx(['Nur was du vorrätig hast, kann auf die Karte. Die Zahl zeigt, wie oft das Gericht mit deinem Lager machbar ist.','Only what you have in stock can go on the menu. The number shows how many times the dish can be made from your stock.'])}</p>${spoilBox()}
   <div class="shopg">${cand.map(r=>{const k=bkey(r),miss=needDev(r).filter(d=>!hasUp(d)),n=miss.length?0:dishesLeft(r),on=sel.includes(k);const why=miss.length?tx(['Dafür brauchst du: ','You need: '])+miss.map(d=>tx(UPS.find(u=>u.k===d).n)).join(', '):tx(['Es fehlt: ','Missing: '])+missingFor(r).join(', ');
    return`<button data-k="${k}" class="${on?'on':''}" ${n?'':`disabled data-why="${why}"`}><b>${isSig(r)?'⭐ ':''}${inSeason(r)?season().i+' ':''}${r.n}</b><small>${SUBS[r.s].n} · ${price(r)} ¥ · ${n?n+'×':miss.length?'🔒':tx(['fehlt','missing'])}</small></button>`}).sort((a,b)=>(b.includes('disabled')?0:1)-(a.includes('disabled')?0:1)).join('')}</div>
   <div class="acts" style="margin-top:0"><button class="bt s" id="sug">✨ ${tx(['Vorschlag','Suggest'])}</button><button class="bt s" id="yest" ${C.menu.some(okK)?'':'disabled'} data-why="${tx(['Von gestern ist nichts mehr machbar.','Nothing from yesterday can be made any more.'])}">↺ ${tx(['Karte von gestern','Yesterday’s menu'])}</button></div>
-  <div class="acts"><button class="bt s" id="bk">${tx(['Zurück','Back'])}</button><button class="bt s" id="lag5">📦 ${tx(['Lager','Stock'])}</button><button class="bt p" id="open" ${sel.length?'':'disabled'} data-why="${tx(['Wähle mindestens ein Gericht.','Choose at least one dish.'])}">${tx(['Laden öffnen','Open the shop'])}</button></div>`);
+  <div class="acts"><button class="bt s" id="bk">${tx(['Zurück','Back'])}</button><button class="bt s" id="lag5">📦 ${tx(['Lager','Stock'])}</button><button class="bt p" id="open" ${sel.length>=need?'':'disabled'} data-why="${tx(['Wähle mindestens','Choose at least'])} ${need} ${tx(['Gerichte.','dishes.'])}">${tx(['Laden öffnen','Open the shop'])}</button></div>`);
   $('#cl').onclick=$('#bk').onclick=hub;$('#lag5').onclick=()=>lagerView(carMenuSel);$('#sug').onclick=()=>{sel=suggest();draw();toast(tx(['Vorschlag: was dein Lager hergibt, Verderbliches zuerst','Suggestion: what your stock allows, perishables first']))};$('#yest').onclick=()=>{sel=C.menu.filter(okK).slice(0,menuMax());draw()};
   document.querySelectorAll('.shopg button[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,i=sel.indexOf(k);if(i>=0)sel.splice(i,1);else if(sel.length<menuMax())sel.push(k);else notice(tx(['Mehr Gerichte passen nicht auf die Karte – mehr Plätze am Tresen erlauben eine größere Karte.','No more room on the menu – more counter seats allow a bigger menu.']));draw()});
-  $('#open').onclick=()=>{if(!sel.length)return;C.menu=sel.slice();GS.menu=sel.map(k=>recByKey(k));GS.open=true;GS.next=4;saveG();hub()}};
+  $('#open').onclick=()=>{if(sel.length<need||!sel.length)return;C.menu=sel.slice();GS.menu=sel.map(k=>recByKey(k));GS.open=true;GS.next=4;saveG();hub()}};
  draw()}
 function carPrepFinish(t,q,rt){const C=G.car;if(!rt){C.prepH=C.prepH||{};const h=C.prepH[t]||(C.prepH[t]={n:0,s:0});h.n++;h.s+=q}C.inv.forEach(b=>{if(b.t===t&&b.pend){b.pend=false;b.q=q}});saveG();S.game=null;fresh('chu',null);hub()}
 
@@ -2799,6 +2803,23 @@ document.documentElement.lang=LANG;fresh('chu',null);resize();requestAnimationFr
 document.fonts&&document.fonts.ready.then(()=>{dirty=true});
 }
 </script>
-<script>if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude\.ai|claudeusercontent/.test(location.host))navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+<script>/* Startbildschirm: erst nach Updates suchen, dann starten */
+(function(){var APP_VER=52,b=document.getElementById('boot'),m=document.getElementById('bootMsg'),en=document.documentElement.lang==='en',T=function(d,e){return en?e:d},msg=function(x){if(m)m.textContent=x},ended=false;
+ var v=document.getElementById('bootVer');if(v)v.textContent=T('Version ','Version ')+APP_VER;
+ function fin(){if(ended)return;ended=true;try{sessionStorage.removeItem('swReload')}catch(e){}if(b){b.classList.add('off');setTimeout(function(){b.remove()},400)}}
+ var pwa='serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.host);
+ if(!pwa){fin();return}
+ if(!navigator.onLine){msg(T('Offline – starte gespeicherte Version','Offline – starting saved version'));setTimeout(fin,500);return}
+ msg(T('Suche nach Updates …','Checking for updates …'));
+ var guard=setTimeout(fin,5000);
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){
+  var had=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',function(){if(!had)return;var r=null;try{r=sessionStorage.getItem('swReload')}catch(e){}if(r){fin();return}try{sessionStorage.setItem('swReload','1')}catch(e){}msg(T('Update installiert – starte neu …','Update installed – restarting …'));location.reload()});
+  function watch(w){if(!w)return;clearTimeout(guard);guard=setTimeout(fin,20000);msg(T('Update wird geladen …','Downloading update …'));w.addEventListener('statechange',function(){if(w.state==='redundant')fin();if(w.state==='activated'&&!had)fin()})}
+  if(reg.installing){watch(reg.installing);return}
+  reg.addEventListener('updatefound',function(){watch(reg.installing)});
+  return reg.update().then(function(){if(!reg.installing&&!reg.waiting){clearTimeout(guard);fin()}else if(reg.waiting){reg.waiting.postMessage('skip')}});
+ }).catch(function(){fin()});
+})();</script>
 </body>
 </html>
