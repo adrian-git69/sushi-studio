@@ -2711,17 +2711,20 @@ const qPick=a=>a[Math.floor(Math.random()*a.length)];
 const glBase=g=>{const t=tx([g[2],g[3]]);return t.split(' (')[0]};
 const glJp=g=>{const m=/\(([^)]+)\)/.exec(g[2]),e=/\(([^)]+)\)/.exec(g[3]);if(!m||!e)return null;const a=m[1].split(' / ')[0].trim(),b=e[1].split(' / ')[0].trim();return a.toLowerCase()===b.toLowerCase()?a:null};
 function qMake(opts,ans,q,ex){const all=qShuf([ans,...qShuf(opts.filter(o=>o!==ans)).slice(0,3)]);return{q,o:all,a:all.indexOf(ans),ex}}
+const QNODESC=new Set(['staebchen']),QTOOL=new Set(['reibe','messer','staebchen']);
+const QNOCAT=new Set(['soja','wasabi','tamago','frischkaese','kombu','sakuradenbu','inari','kanpyo','gari','sesam','staebchen']);
+const QORI={T:['Traditionell japanisch','Traditional Japanese'],M:['Modernes Japan (20. Jahrhundert)','Modern Japan (20th century)'],F:['Fusion – außerhalb Japans entstanden','Fusion – created outside Japan']};
 const QGEN={
- desc(){const g=qPick(GLOSS),d=tx([g[5],g[6]]),first=d.split(/(?<=\.)\s/)[0],b=glBase(g);if(first.toLowerCase().includes(b.toLowerCase().split(' ')[0]))return null;
-  const same=GLOSS.filter(x=>x!==g&&x[1]===g[1]).map(glBase),other=GLOSS.filter(x=>x!==g).map(glBase);return qMake(same.length>=3?same:other,b,tx(['Welche Zutat ist gemeint?','Which ingredient is this?'])+`<div class="pot" style="margin-top:8px"><i>${first}</i></div>`,d)},
+ desc(){const g=qPick(GLOSS.filter(x=>!QNODESC.has(x[0]))),d=tx([g[5],g[6]]),first=d.split(/(?<=\.)\s/)[0],b=glBase(g),fl=first.toLowerCase();if(b.toLowerCase().split(/[\s\-]+/).some(w=>w.length>=4&&fl.includes(w)))return null;
+  const same=GLOSS.filter(x=>x!==g&&x[1]===g[1]).map(glBase),other=GLOSS.filter(x=>x!==g).map(glBase);return qMake(same.length>=3?same:other,b,(QTOOL.has(g[0])?tx(['Was ist gemeint?','What is this?']):tx(['Welche Zutat ist gemeint?','Which ingredient is this?']))+`<div class="pot" style="margin-top:8px"><i>${first}</i></div>`,d)},
  jp(){const es=GLOSS.filter(glJp),g=qPick(es),j=glJp(g),b=glBase(g);if(!j||j.toLowerCase()===b.toLowerCase())return null;
   return qMake(GLOSS.filter(x=>x!==g).map(glBase),b,tx(['Was bedeutet „','What does “'])+j+tx(['“?','” mean?']),tx([g[5],g[6]]))},
- cat(){const g=qPick(GLOSS),c=tx(GLC[g[1]]);return qMake(GLC.map(x=>tx(x)),c,tx(['Zu welcher Gruppe gehört ','Which group does '])+glBase(g)+tx(['?',' belong to?']),tx([g[5],g[6]]))},
+ cat(){const g=qPick(GLOSS.filter(x=>!QNOCAT.has(x[0]))),c=tx(GLC[g[1]]);return qMake(GLC.map(x=>tx(x)),c,tx(['Zu welcher Gruppe gehört ','Which group does '])+glBase(g)+tx(['?',' belong to?']),tx([g[5],g[6]]))},
  fill(){const rs=RECIPES.filter(r=>r.f&&r.f.length>=2),r=qPick(rs),inR=new Set([...(r.f||[]),...(r.t||[])]),ans=ING[qPick(r.f)].n,others=Object.keys(ING).filter(t=>!inR.has(t)&&t!=='reis'&&t!=='nori').map(t=>ING[t].n);
   return qMake(others,ans,tx(['Welche Zutat gehört in: ','Which ingredient goes into: '])+`<b>${r.n}</b>?`,r.n+': '+r.f.map(t=>ING[t].n).join(', ')+'.')},
- sub(){const lab=k=>{const c=SUBS[k].cat;return c==='nigiri'?'Nigiri – '+SUBS[k].n:c==='gunkan'?'Gunkan – '+SUBS[k].n:SUBS[k].n};const r=qPick(RECIPES.filter(r=>r.s!=='reis')),ans=lab(r.s),others=[...new Set(Object.keys(SUBS).filter(k=>k!=='reis'&&lab(k)!==ans).map(lab))];
+ sub(){const lab=k=>{const c=SUBS[k].cat;return c==='nigiri'?'Nigiri – '+SUBS[k].n:c==='gunkan'?'Gunkan – '+SUBS[k].n:SUBS[k].n};const r=qPick(RECIPES.filter(r=>r.s!=='reis')),ans=lab(r.s),fam=k=>{const c=SUBS[k].cat;return c==='nigiri'||c==='gunkan'?c:k==='fried'||k==='furaura'?'fry':k},others=[...new Set(Object.keys(SUBS).filter(k=>k!=='reis'&&lab(k)!==ans&&fam(k)!==fam(r.s)).map(lab))];
   return qMake(others,ans,tx(['Zu welcher Sushi-Art gehört ','Which kind of sushi is '])+`<b>${r.n}</b>?`,ans+(SUBS[r.s].d?' – '+SUBS[r.s].d:''))},
- ori(){const r=qPick(RECIPES.filter(r=>r.s!=='reis')),o=origin(r),all=['T','M','F'].map(k=>tx(ORI[k][0]));const q=qMake(all,tx(ORI[o][0]),tx(['Woher stammt ','Where does '])+`<b>${r.n}</b>`+tx(['?',' come from?']),tx(ORI[o][1]));return q},
+ ori(){const r=qPick(RECIPES.filter(r=>SUBS[r.s]&&(SUBS[r.s].cat==='nori'||SUBS[r.s].cat==='ura'))),o=origin(r),all=['T','M','F'].map(k=>tx(QORI[k]));return qMake(all,tx(QORI[o]),tx(['Woher stammt die Rolle ','Where does the roll '])+`<b>${r.n}</b>`+tx(['?',' come from?']),tx(ORI[o][1]))},
  triv(){const t=qPick(QTRIV),ans=tx(t[1][0]);return qMake(t[1].map(x=>tx(x)),ans,tx(t[0]),tx(t[2]))}};
 const QW=[['desc',2],['jp',1.5],['cat',1],['fill',2],['sub',1.5],['ori',1],['triv',2.5]];
 function qRound(){const out=[],seen=new Set();let guard=0;while(out.length<10&&guard++<300){let x=Math.random()*QW.reduce((a,w)=>a+w[1],0),k='triv';for(const w of QW){if((x-=w[1])<0){k=w[0];break}}const q=QGEN[k]();if(!q||seen.has(q.q)||q.o.length<3)continue;seen.add(q.q);out.push(q)}return out}
@@ -2917,7 +2920,7 @@ document.fonts&&document.fonts.ready.then(()=>{dirty=true});
 }
 </script>
 <script>/* Startbildschirm: erst nach Updates suchen, dann starten */
-(function(){var APP_VER=55,b=document.getElementById('boot'),m=document.getElementById('bootMsg'),en=document.documentElement.lang==='en',T=function(d,e){return en?e:d},msg=function(x){if(m)m.textContent=x},ended=false;
+(function(){var APP_VER=56,b=document.getElementById('boot'),m=document.getElementById('bootMsg'),en=document.documentElement.lang==='en',T=function(d,e){return en?e:d},msg=function(x){if(m)m.textContent=x},ended=false;
  var v=document.getElementById('bootVer');if(v)v.textContent=T('Version ','Version ')+APP_VER;
  function fin(){if(ended)return;ended=true;try{sessionStorage.removeItem('swReload')}catch(e){}if(b){b.classList.add('off');setTimeout(function(){b.remove()},400)}}
  var pwa='serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.host);
